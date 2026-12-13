@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Bohnenpfad: Brühen</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1F1A17;text-decoration:none}a:hover{color:#7A3B22}
+@keyframes drip{0%{transform:translateY(0);opacity:1}100%{transform:translateY(36px);opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:#F7F3EC;color:#1F1A17;font-family:'Inter',sans-serif;display:flex;flex-direction:column">
+  <div style="padding:32px 32px 0">
+    <div style="font-size:11px;letter-spacing:.18em;color:#6B5F56">V60 · 15 G KAFFEE · 250 ML</div>
+    <h1 style="margin:12px 0 0;font:500 40px/1.05 'Cormorant Garamond',serif">{{stepTitle}}</h1>
+    <p style="margin:10px 0 0;font-size:14px;line-height:1.6;color:#6B5F56;height:45px">{{stepText}}</p>
+  </div>
+  <svg width="240" height="270" viewBox="0 0 260 300" role="img" aria-label="Handfilter mit Kanne" style="align-self:center;margin-top:16px">
+    <g fill="none" stroke="#1F1A17" stroke-width="1.5">
+      <path d="M40 30h180l-55 100h-70z"/><ellipse cx="130" cy="30" rx="90" ry="10"/>
+      <path d="M80 137h100"/>
+    </g>
+    <sc-if value="{{running}}" hint-placeholder-val="{{false}}">
+      <circle cx="130" cy="148" r="3" fill="#7A3B22" style="animation:drip .8s linear infinite"/>
+      <circle cx="130" cy="148" r="2" fill="#7A3B22" style="animation:drip .8s linear .4s infinite"/>
+    </sc-if>
+    <rect x="66" y="{{fillY}}" width="128" height="{{fillH}}" fill="#7A3B22" opacity=".85"/>
+    <g fill="none" stroke="#1F1A17" stroke-width="1.5">
+      <path d="M62 190h136v80a22 22 0 0 1-22 22H84a22 22 0 0 1-22-22z"/><path d="M198 212h14a22 22 0 0 1 0 44h-14"/>
+    </g>
+  </svg>
+  <div style="display:flex;margin:16px 32px 0;border-top:1px solid #D9CFC2;border-bottom:1px solid #D9CFC2;text-align:center">
+    <div style="flex:1;padding:10px 0;border-right:1px solid #D9CFC2"><div style="font:500 44px 'Cormorant Garamond',serif;font-variant-numeric:lining-nums tabular-nums">{{clock}}</div><div style="font-size:11px;letter-spacing:.18em;color:#6B5F56">ZEIT</div></div>
+    <div style="flex:1;padding:10px 0"><div style="font:500 44px 'Cormorant Garamond',serif;color:#7A3B22;font-variant-numeric:lining-nums tabular-nums">{{water}}</div><div style="font-size:11px;letter-spacing:.18em;color:#6B5F56">ML WASSER</div></div>
+  </div>
+  <div style="display:flex;gap:12px;margin:20px 32px 0">
+    <button onClick="{{toggle}}" style="flex:1;height:52px;border:0;border-radius:2px;background:#1F1A17;color:#F7F3EC;font:500 14px 'Inter',sans-serif;cursor:pointer">{{button}}</button>
+    <button onClick="{{reset}}" style="width:96px;height:52px;border:1px solid #1F1A17;border-radius:2px;background:transparent;color:#1F1A17;font:500 14px 'Inter',sans-serif;cursor:pointer">Von vorn</button>
+  </div>
+  <nav aria-label="Hauptmenü" style="margin:auto 20px 0;display:flex;border-top:1px solid #D9CFC2;padding-bottom:12px;font-size:12px">
+    <a href="Main.dc.html" style="flex:1;text-align:center;line-height:52px">Inhalt</a>
+    <a href="Bruehen.dc.html" style="flex:1;text-align:center;line-height:52px;font-weight:600;box-shadow:inset 0 2px #7A3B22">Brühen</a>
+    <a href="Detektiv.dc.html" style="flex:1;text-align:center;line-height:52px">Geschmack</a>
+    <a href="Sorten.dc.html" style="flex:1;text-align:center;line-height:52px">Sorten</a>
+    <a href="Pass.dc.html" style="flex:1;text-align:center;line-height:52px">Pass</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tempo":{"editor":"int","default":8,"min":1,"max":20},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  state = { t: 0, running: false };
+  componentWillUnmount() { clearInterval(this.timer); }
+  renderVals() {
+    const t = this.state.t, running = this.state.running;
+    const lerp = (a, b, x, y) => x + (y - x) * Math.min(1, Math.max(0, (t - a) / (b - a)));
+    let water = 0, title = 'Alles bereit', text = 'Filter spülen und 15 g mittelfein gemahlenen Kaffee einfüllen.';
+    if (t > 0 && t <= 45) { water = lerp(0, 8, 0, 45); title = 'Das Aufblühen'; text = '45 ml eingießen. Der Kaffee hebt sich und gibt Gas ab.'; }
+    else if (t > 45 && t <= 75) { water = lerp(45, 75, 45, 150); title = 'Erster Guss'; text = 'In kleinen Kreisen langsam bis 150 ml gießen.'; }
+    else if (t > 75 && t < 180) { water = lerp(75, 105, 150, 250); title = t <= 105 ? 'Zweiter Guss' : 'Geduld'; text = t <= 105 ? 'Ruhig bis 250 ml auffüllen.' : 'Durchlaufen lassen, nicht rühren.'; }
+    else if (t >= 180) { water = 250; title = 'Zum Wohl'; text = 'Zu sauer? Feiner mahlen. Zu bitter? Gröber.'; }
+    const h = Math.round(90 * Math.min(1, Math.max(0, (t - 10) / 165)));
+    const s = Math.floor(t);
+    return {
+      stepTitle: title, stepText: text, water: Math.round(water), running,
+      clock: Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'),
+      fillH: h, fillY: 289 - h,
+      button: running ? 'Pause' : t >= 180 ? 'Fertig' : t > 0 ? 'Weiter' : 'Brühen beginnen',
+      toggle: () => {
+        if (this.state.running) { clearInterval(this.timer); this.setState({ running: false }); return; }
+        if (this.state.t >= 180) return;
+        this.setState({ running: true });
+        this.timer = setInterval(() => {
+          const n = Math.min(180, this.state.t + 0.1 * (this.props.tempo ?? 8));
+          this.setState({ t: n, running: n < 180 });
+          if (n >= 180) clearInterval(this.timer);
+        }, 100);
+      },
+      reset: () => { clearInterval(this.timer); this.setState({ t: 0, running: false }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

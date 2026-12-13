@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Bohnenpfad: Geschmack</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1F1A17;text-decoration:none}a:hover{color:#7A3B22}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:#F7F3EC;color:#1F1A17;font-family:'Inter',sans-serif;display:flex;flex-direction:column">
+  <div style="padding:32px 32px 0">
+    <div style="font-size:11px;letter-spacing:.18em;color:#6B5F56">GESCHMACK</div>
+    <h1 style="margin:12px 0 0;font:500 40px/1.05 'Cormorant Garamond',serif">Wie schmeckt<br><em>deine Tasse?</em></h1>
+    <p style="margin:12px 0 0;font-size:14px;line-height:1.6;color:#6B5F56">Nimm einen Schluck und wähle, was dir auffällt.</p>
+  </div>
+  <div style="margin:20px 32px 0;border-top:1px solid #1F1A17">
+    <sc-for list="{{options}}" as="o" hint-placeholder-count="4">
+      <button onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="display:flex;justify-content:space-between;align-items:center;width:100%;height:60px;padding:0;border:0;border-bottom:1px solid #D9CFC2;background:transparent;color:{{o.fg}};font:600 26px 'Cormorant Garamond',serif;cursor:pointer;text-align:left"><span>{{o.label}}</span><span aria-hidden="true">{{o.mark}}</span></button>
+    </sc-for>
+  </div>
+  <sc-if value="{{solved}}" hint-placeholder-val="{{false}}">
+    <div style="margin:24px 32px 0;animation:fade .4s ease-out">
+      <div style="font-size:11px;letter-spacing:.18em;color:#7A3B22">UNSER RAT</div>
+      <div style="margin:8px 0;font:italic 500 30px 'Cormorant Garamond',serif">{{fix}}</div>
+      <div style="font-size:14px;line-height:1.6">{{why}}</div>
+      <a href="Bruehen.dc.html" style="display:inline-block;line-height:44px;margin-top:8px;font-size:14px;font-weight:600;color:#7A3B22">Gleich ausprobieren →</a>
+    </div>
+  </sc-if>
+  <nav aria-label="Hauptmenü" style="margin:auto 20px 0;display:flex;border-top:1px solid #D9CFC2;padding-bottom:12px;font-size:12px">
+    <a href="Main.dc.html" style="flex:1;text-align:center;line-height:52px">Inhalt</a>
+    <a href="Bruehen.dc.html" style="flex:1;text-align:center;line-height:52px">Brühen</a>
+    <a href="Detektiv.dc.html" style="flex:1;text-align:center;line-height:52px;font-weight:600;box-shadow:inset 0 2px #7A3B22">Geschmack</a>
+    <a href="Sorten.dc.html" style="flex:1;text-align:center;line-height:52px">Sorten</a>
+    <a href="Pass.dc.html" style="flex:1;text-align:center;line-height:52px">Pass</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  state = { pick: '' };
+  renderVals() {
+    const list = [
+      { id: 'sauer', label: 'Sauer', fix: 'Feiner mahlen', why: 'Das Wasser hat zu wenig gelöst. Feineres Mahlgut gibt mehr Oberfläche.' },
+      { id: 'bitter', label: 'Bitter', fix: 'Gröber mahlen', why: 'Es wurde zu viel gelöst. Gröberes Mahlgut bremst die Extraktion.' },
+      { id: 'schwach', label: 'Wässrig', fix: 'Mehr Kaffee nehmen', why: 'Das Verhältnis passt nicht. Starte mit 60 g je Liter.' },
+      { id: 'muffig', label: 'Muffig', fix: 'Frisch und sauber', why: 'Prüfe das Röstdatum und reinige Filter, Kanne und Mühle.' }
+    ];
+    const hit = list.find((x) => x.id === this.state.pick);
+    return {
+      options: list.map((x) => ({ label: x.label, on: x === hit, fg: x === hit ? '#7A3B22' : '#1F1A17', mark: x === hit ? '●' : '○', pick: () => this.setState({ pick: x.id }) })),
+      solved: !!hit, fix: hit ? hit.fix : '', why: hit ? hit.why : ''
+    };
+  }
+}
+</script>
+</body>
+</html>

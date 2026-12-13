@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Bohnenpfad: Sorten</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1F1A17;text-decoration:none}a:hover{color:#7A3B22}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:#F7F3EC;color:#1F1A17;font-family:'Inter',sans-serif;display:flex;flex-direction:column">
+  <div style="display:flex;justify-content:space-between;padding:32px 32px 0;font-size:11px;letter-spacing:.18em;color:#6B5F56"><span>SORTEN</span><span>{{count}}</span></div>
+  <div style="margin:16px 32px 0;height:220px;background:#EDE5D9;display:flex;align-items:center;justify-content:center">
+    <svg width="160" height="160" viewBox="0 0 220 220" aria-hidden="true" fill="none" stroke="#7A3B22" stroke-width="1.5">
+      <g transform="rotate(30 110 110)"><ellipse cx="110" cy="110" rx="70" ry="98"/><path d="M110 18C70 75 150 140 110 202M118 20C80 76 158 138 118 200"/></g>
+    </svg>
+  </div>
+  <div style="padding:20px 32px 0">
+    <h1 style="margin:0;font:500 48px/1 'Cormorant Garamond',serif">{{name}}</h1>
+    <p style="margin:8px 0 0;font-size:13px;color:#6B5F56">{{origin}}</p>
+    <p style="margin:12px 0 0;font:italic 500 24px 'Cormorant Garamond',serif;color:#7A3B22">{{taste}}</p>
+  </div>
+  <div style="margin:16px 32px 0;border-top:1px solid #D9CFC2">
+    <sc-for list="{{bars}}" as="b" hint-placeholder-count="3">
+      <div style="display:flex;justify-content:space-between;align-items:center;height:40px;border-bottom:1px solid #D9CFC2;font-size:13px">
+        <span>{{b.label}}</span>
+        <span role="img" aria-label="{{b.aria}}" style="letter-spacing:6px;color:#7A3B22">{{b.dots}}</span>
+      </div>
+    </sc-for>
+  </div>
+  <button onClick="{{next}}" style="margin:20px 32px 0;height:52px;border:1px solid #1F1A17;border-radius:2px;background:transparent;color:#1F1A17;font:500 14px 'Inter',sans-serif;cursor:pointer">Nächste Sorte →</button>
+  <nav aria-label="Hauptmenü" style="margin:auto 20px 0;display:flex;border-top:1px solid #D9CFC2;padding-bottom:12px;font-size:12px">
+    <a href="Main.dc.html" style="flex:1;text-align:center;line-height:52px">Inhalt</a>
+    <a href="Bruehen.dc.html" style="flex:1;text-align:center;line-height:52px">Brühen</a>
+    <a href="Detektiv.dc.html" style="flex:1;text-align:center;line-height:52px">Geschmack</a>
+    <a href="Sorten.dc.html" style="flex:1;text-align:center;line-height:52px;font-weight:600;box-shadow:inset 0 2px #7A3B22">Sorten</a>
+    <a href="Pass.dc.html" style="flex:1;text-align:center;line-height:52px">Pass</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  state = { i: 0 };
+  renderVals() {
+    const list = [
+      ['Geisha', 'Aus Äthiopien, berühmt aus Panama', 'Jasmin und Bergamotte', 4, 3, 2],
+      ['SL28', 'Kenia', 'Schwarze Johannisbeere', 5, 3, 3],
+      ['Bourbon', 'Insel Réunion', 'Rund und karamellig', 3, 4, 3],
+      ['Pacamara', 'Pacas × Maragogipe', 'Komplex und würzig', 3, 3, 4],
+      ['Robusta', 'Eigene Art: Coffea canephora', 'Herb, nussig, kräftig', 1, 2, 5]
+    ];
+    const i = this.state.i % list.length, s = list[i];
+    return {
+      name: s[0], origin: s[1], taste: s[2], count: (i + 1) + ' / ' + list.length,
+      bars: [['Säure', s[3]], ['Süße', s[4]], ['Körper', s[5]]].map((b) => ({ label: b[0], dots: '●'.repeat(b[1]) + '○'.repeat(5 - b[1]), aria: b[0] + ' ' + b[1] + ' von 5' })),
+      next: () => this.setState({ i: this.state.i + 1 })
+    };
+  }
+}
+</script>
+</body>
+</html>

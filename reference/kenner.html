@@ -1,0 +1,1290 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kenner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gloock&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one narrow phone column, calm cool-grey canvas, white work cards, wine-red used only for the primary action and progress. */
+:root{
+  --bg:#EEF0F4; --card:#FFFFFF; --ink:#1A1318; --muted:#5B6372; --line:#DDE1E8;
+  --accent:#8C1D40; --accent-ink:#FFFFFF; --accent-soft:#F4E3E9;
+  --good:#17784F; --good-soft:#DDF3E8; --bad:#B8302A; --bad-soft:#FBE4E1; --gold:#8A5A00;
+  --display:"Gloock",Georgia,serif; --accent-text:#8C1D40; --body:"Instrument Sans",system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#120E11; --card:#1C161A; --ink:#F1ECEF; --muted:#A59DA5; --line:#322A30;
+  --accent:#C8446F; --accent-text:#E87FA2; --accent-soft:#3A1B28; --good:#4CC38A; --good-soft:#12352A; --bad:#F0736B; --bad-soft:#3B1C1A; --gold:#E3AE3C; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#120E11; --card:#1C161A; --ink:#F1ECEF; --muted:#A59DA5; --line:#322A30;
+  --accent:#C8446F; --accent-text:#E87FA2; --accent-soft:#3A1B28; --good:#4CC38A; --good-soft:#12352A; --bad:#F0736B; --bad-soft:#3B1C1A; --gold:#E3AE3C; color-scheme:dark;}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;height:100dvh}
+body{background:var(--bg);color:var(--ink);font:400 17px/1.5 var(--body);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#app{max-width:520px;margin:0 auto;height:100%;position:relative;background:var(--bg)}
+@media (min-width:600px){#app{border-left:1px solid var(--line);border-right:1px solid var(--line)}}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.15}
+.screen{height:100%;display:flex;flex-direction:column}
+.scroll{flex:1;overflow-y:auto;padding:20px 16px 28px;min-width:0}
+
+/* home */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 16px 0}
+.brand{font:400 30px/1 var(--display)}
+.stats{display:flex;gap:8px}
+.chip{display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-weight:600;font-size:15px;font-variant-numeric:tabular-nums}
+.chip svg{width:16px;height:16px}
+.tabs{display:flex;gap:8px;padding:16px 16px 0}
+.tab{padding:8px 16px;border-radius:99px;font-weight:600;font-size:15px;background:transparent;border:1px solid var(--line);color:var(--muted)}
+.tab[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chapter{margin:8px 0 28px}
+.chapter h2{font-size:22px;margin-bottom:2px}
+.chapter .sub{color:var(--muted);font-size:15px;margin-bottom:14px}
+.path{position:relative;display:flex;flex-direction:column;gap:10px}
+.lesson{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+.lesson:hover{border-color:var(--accent)}
+.node{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:400 18px var(--display);background:var(--bg);border:2px solid var(--line);color:var(--muted)}
+.lesson.done .node{background:var(--good);border-color:var(--good);color:#fff}
+.lesson.next{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.lesson.next .node{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.lesson .t{font:400 19px/1.25 var(--display)}
+.lesson .s{color:var(--muted);font-size:14px}
+.x,.tab{min-height:44px}.x{min-width:44px;width:44px;height:44px}.linkbtn{padding:12px 4px}
+.foot{padding-bottom:max(18px,env(safe-area-inset-bottom))}
+.lock{opacity:.6}
+.soon{margin-top:8px;padding:20px;border:1.5px dashed var(--line);border-radius:18px;color:var(--muted)}
+.soon strong{display:block;color:var(--ink);font:400 20px var(--display);margin-bottom:4px}
+.nav{display:flex;border-top:1px solid var(--line);background:var(--card)}
+.nav button{flex:1;padding:12px 8px 14px;font-weight:600;font-size:14px;color:var(--muted)}
+.nav button[aria-current="page"]{color:var(--accent-text)}
+.flex-item{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px}
+.flex-item .k{font:600 13px var(--body);color:var(--accent-text);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.flex-item p{font-size:16px}
+.linkbtn{color:var(--muted);font-size:14px;text-decoration:underline;margin-top:6px}
+.empty{color:var(--muted);padding:24px 4px}
+.reset{margin:28px 0 8px;text-align:center}
+
+/* lesson */
+.lbar{display:flex;align-items:center;gap:12px;padding:14px 16px 0}
+.x{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--muted)}
+.x:hover{background:var(--card)}
+.segs{flex:1;display:flex;gap:4px}
+.seg{flex:1;height:6px;border-radius:99px;background:var(--line)}
+.seg.on{background:var(--accent)}
+.segb{flex:1;height:32px;display:flex;align-items:center;padding:0}
+.segb::before{content:"";flex:1;height:6px;border-radius:99px;background:var(--line)}
+.segb.on::before{background:var(--accent)}
+.segb.cur::before{height:10px;box-shadow:0 0 0 2px var(--accent-soft)}
+.skip{display:block;margin:8px auto 0;color:var(--muted);font-size:15px;text-decoration:underline;padding:10px 12px}
+.stage{flex:1;overflow-y:auto;padding:22px 16px 16px;min-width:0}
+.tag{display:inline-block;font:600 13px var(--body);padding:3px 10px;border-radius:99px;background:var(--accent-soft);color:var(--accent-text);margin-bottom:12px;letter-spacing:.02em}
+.q{font-size:27px;font-weight:400;margin-bottom:16px;letter-spacing:-.01em}
+.prose{font-size:18px;color:var(--ink)}
+.prose p+p{margin-top:12px}
+.prose b{font-weight:700}
+.vis{display:flex;justify-content:center;margin:4px 0 20px}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{width:100%;text-align:left;padding:15px 16px;border-radius:16px;background:var(--card);border:2px solid var(--line);font-weight:500}
+.opt:hover{border-color:var(--muted)}
+.opt.sel{border-color:var(--accent);background:var(--accent-soft)}
+.opt.right{border-color:var(--good);background:var(--good-soft)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt[disabled]{cursor:default}
+.foot{padding:12px 16px 18px;background:var(--bg)}
+.btn{width:100%;padding:16px;border-radius:16px;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:17px}
+.btn:disabled{background:var(--line);color:var(--muted);cursor:not-allowed}
+.btn.good{background:var(--good);color:#fff}
+.btn.bad{background:var(--bad);color:#fff}
+.sheet{border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px;animation:up .25s ease-out}
+.sheet.ok{background:var(--good-soft)}
+.sheet.no{background:var(--bad-soft)}
+.sheet h3{font-size:20px}
+.sheet.ok h3{color:var(--good)}
+.sheet.no h3{color:var(--bad)}
+.sheet p{font-size:16px}
+@keyframes up{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.sheet{animation:none}.shake{animation:none!important}}
+
+/* explore */
+.range{width:100%;height:36px;accent-color:var(--accent);margin:8px 0}
+.readout{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;min-height:86px}
+.readout b{display:block;font:400 19px var(--display);margin-bottom:2px}
+.readout span{color:var(--muted);font-size:15px}
+.cubes{display:flex;flex-wrap:wrap;gap:5px;min-height:26px;margin:8px 0;justify-content:center}
+.cube{width:20px;height:20px;border-radius:4px;background:#fff;border:2px solid #C9CED8;box-shadow:inset -3px -3px 0 #E6E9EF}
+.scale{position:relative;height:46px;margin:6px 0 4px}
+.scale i{position:absolute;top:0;height:22px;border-radius:6px;background:var(--accent-soft);border:1px solid var(--accent);opacity:.85}
+.scale i.hot{background:var(--accent);opacity:1}
+.scale .lab{position:absolute;top:26px;font-size:12px;color:var(--muted);transform:translateX(-50%);white-space:nowrap}
+
+/* match & order */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cols button{padding:12px;border-radius:14px;border:2px solid var(--line);background:var(--card);text-align:left;font-size:15px;font-weight:500;line-height:1.3;min-height:64px}
+.cols button.sel{border-color:var(--accent);background:var(--accent-soft)}
+.cols button.ok{border-color:var(--good);background:var(--good-soft);color:var(--ink)}
+.cols button.miss{border-color:var(--bad);background:var(--bad-soft)}
+.shake{animation:sh .3s}
+@keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.slots{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+.slot{display:flex;align-items:center;gap:12px;min-height:54px;border:2px dashed var(--line);border-radius:14px;padding:8px 12px;color:var(--muted);width:100%;text-align:left}
+.slot.fill{border-style:solid;border-color:var(--accent);background:var(--accent-soft);color:var(--ink);font-weight:500}
+.slot.swap{outline:3px solid var(--accent);outline-offset:2px}
+.slot.right{border-color:var(--good);background:var(--good-soft)}
+.slot.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.slot .n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font:700 14px var(--body);color:var(--muted)}
+.how{color:var(--muted);font-size:15px;margin:-8px 0 14px}
+.resume{width:100%;text-align:left;background:var(--accent);color:var(--accent-ink);border-radius:20px;padding:16px 18px;margin:16px 0 22px;display:flex;flex-direction:column;gap:2px}
+.resume small{opacity:.85;font-size:13px;letter-spacing:.04em;text-transform:uppercase}
+.resume b{font:400 22px/1.2 var(--display)}
+.prog{font:600 13px var(--body);color:var(--muted);margin-left:8px;vertical-align:middle}
+.hint{color:var(--muted);font-size:13px;margin-top:14px}
+@media (pointer:coarse){.hint{display:none}}
+.pool{display:flex;flex-direction:column;gap:8px}
+.pool button{padding:13px 16px;border-radius:14px;background:var(--card);border:2px solid var(--line);text-align:left;font-weight:500}
+.pool button[disabled]{opacity:.5;text-decoration:line-through}
+
+/* profile bars */
+.prof{display:grid;gap:8px;margin:14px 0 4px}
+.prof div{display:grid;grid-template-columns:78px 1fr;align-items:center;gap:10px;font-size:14px;color:var(--muted)}
+.prof .bar{display:flex;gap:4px}
+.prof .bar i{flex:1;height:10px;border-radius:99px;background:var(--line)}
+.prof .bar i.on{background:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.chips span{padding:4px 12px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-size:14px}
+
+/* 1 Brennmeister */
+.graph{width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:10px}
+.jars{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0 4px}
+.jar{border:2px solid var(--line);border-radius:12px;height:92px;position:relative;overflow:hidden;background:var(--card)}
+.jar i{position:absolute;left:0;right:0;bottom:0;height:0;background:var(--c)}
+.jar span{position:absolute;top:6px;left:0;right:0;text-align:center;font-size:13px;font-weight:600;color:var(--ink);z-index:1}
+.jar.act{border-color:var(--accent)}
+.cutbar{position:relative;height:18px;border-radius:99px;background:var(--line);margin:6px 0}
+.cutbar i{position:absolute;top:0;bottom:0;border-radius:99px}
+.cutbar .ideal{border:2px solid var(--good)}
+.cutbar .mine{background:var(--accent);opacity:.75}
+.legend{font-size:13px;color:var(--muted)}
+.steps{margin:0 0 12px;padding-left:22px;color:var(--muted);font-size:15px}.steps li{margin-bottom:4px}.steps b{color:var(--ink)}
+.prof2{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.prof2 i{font-style:normal;font-size:11px;font-weight:600;padding:1px 7px;border-radius:99px;background:var(--bg);color:var(--muted)}
+.hud{position:sticky;top:-16px;z-index:2;box-shadow:0 0 0 6px var(--bg);display:flex;justify-content:space-between;gap:8px;font-weight:700;font-size:14px;color:var(--accent-text);background:var(--accent-soft);border-radius:99px;padding:6px 14px;margin-bottom:12px}.hint2{font-size:13px;color:var(--muted);margin:-8px 0 8px}
+.prof2 i.opt{background:none;border:1px dashed var(--muted)}
+.sc{position:relative}.sus .xx{position:absolute;top:2px;right:2px;width:40px;height:40px;border-radius:50%;font-size:22px;color:var(--muted)}.sus .pick{width:100%;height:100%}
+.vial:disabled:not(.yes):not(.weak):not(.no){opacity:.45;cursor:default}
+.vial.weak{border:2px dashed var(--good);background:var(--good-soft)}
+.btn.alt{background:var(--card);color:var(--ink);border:2px solid var(--accent);margin-top:8px;font-size:15px}
+.msg{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;font-size:15px;margin:10px 0;min-height:44px}
+
+/* 2 Nasen-Detektiv */
+.sus{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.sus .pick{text-align:left;padding:10px 12px;border-radius:14px;border:2px solid var(--line);background:var(--card);min-height:60px;line-height:1.25;font-weight:600;font-size:15px}
+.sus .pick small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.sc.sel .pick{border-color:var(--accent);background:var(--accent-soft)}
+.sc.gone .pick{opacity:.4;text-decoration:line-through}
+.vials{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.vial{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px;border-radius:14px;border:2px solid var(--line);background:var(--card);font-size:12px;font-weight:600;min-height:92px;line-height:1.15;text-align:center}
+.vial svg{width:30px;height:38px}
+.vial.yes{border-color:var(--good);background:var(--good-soft)}
+.vial.no{background:var(--bg);color:var(--muted)}
+.vial em{font-style:normal;font-size:11px;font-weight:700}
+
+/* 3 Eingießen */
+.pourrow{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:center}
+.glass{width:150px;height:auto;display:block}
+.pours{display:flex;flex-direction:column;gap:8px}
+.pour{touch-action:none;user-select:none;-webkit-user-select:none;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:var(--card);font-weight:600;font-size:15px;width:100%;text-align:left}
+.pour b{font:400 18px var(--display);font-variant-numeric:tabular-nums}
+.pour.on{border-color:var(--accent);background:var(--accent-soft)}
+.wippe{position:relative;height:64px;margin:14px 8px 4px}
+.beam{position:absolute;left:0;right:0;top:20px;height:8px;border-radius:99px;background:var(--ink);transform-origin:50% 50%;transition:transform .15s}
+.beam span{position:absolute;top:-24px;font-size:13px;font-weight:700;color:var(--muted)}
+.beam span:first-child{left:0}.beam span:last-child{right:0}
+.pivot{position:absolute;left:50%;top:24px;width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-bottom:26px solid var(--muted);transform:translateX(-50%)}
+.wl{text-align:center;font-size:14px;color:var(--muted)}
+
+/* 4 Peilung */
+.pscale{position:relative;height:60px;margin:34px 10px 0}
+.pscale .line{position:absolute;left:0;right:0;top:20px;height:6px;border-radius:99px;background:var(--line)}
+.pscale .pin{position:absolute;top:6px;width:4px;height:34px;margin-left:-2px;border-radius:4px;background:var(--accent)}
+.pscale .pin::after{content:attr(data-v);position:absolute;top:-24px;left:50%;transform:translateX(-50%);background:var(--accent);color:#fff;font-weight:700;font-size:13px;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.pscale .truth{position:absolute;top:6px;height:34px;border-radius:6px;background:var(--good);opacity:.35;border:2px solid var(--good)}
+.pscale .tpin{position:absolute;top:6px;width:4px;height:34px;margin-left:-2px;background:var(--good)}
+.pscale .tpin::after{content:attr(data-v);position:absolute;top:40px;left:50%;transform:translateX(-50%);color:var(--good);font-weight:700;font-size:13px;white-space:nowrap}
+.pscale .tk{position:absolute;top:46px;font-size:12px;color:var(--muted);transform:translateX(-50%)}
+.range{width:100%;height:40px;accent-color:var(--accent);margin:2px 0}
+
+/* 5 Baukasten */
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}
+.tile{display:flex;flex-direction:column;justify-content:space-between;gap:8px;text-align:left;padding:12px;border-radius:16px;border:2px solid var(--line);background:var(--card);min-height:132px}
+.tile small{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.tile b{font:400 18px/1.2 var(--display)}
+.tile .dots{display:flex;gap:4px}
+.tile .dots i{width:7px;height:7px;border-radius:50%;background:var(--line)}
+.tile .dots i.on{background:var(--accent)}
+.tile.ok{border-color:var(--good);background:var(--good-soft)}
+.tile.miss{border-color:var(--bad);background:var(--bad-soft)}
+.probe{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 14px;min-height:84px}
+.probe svg{flex:none;width:64px;height:60px}
+
+/* hotspot, bucket, dials */
+.hs svg{width:100%;max-width:340px;height:auto;display:block}
+.hot{cursor:pointer;fill:var(--accent-soft);stroke:var(--accent);stroke-width:2;fill-opacity:.55;transition:fill-opacity .15s}
+.hot:hover,.hot:focus{fill-opacity:1;outline:none}
+rect.hot,polygon.hot{fill:rgba(140,29,64,.06);stroke-dasharray:5 4}
+.hot.right{fill:var(--good);stroke:var(--good);fill-opacity:.9;stroke-dasharray:none}
+.hot.wrong{fill:var(--bad);stroke:var(--bad);fill-opacity:.9;stroke-dasharray:none}
+.hs text.cap{font:600 11px var(--body);fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:3px;text-anchor:middle}
+.bcur{text-align:center;background:var(--card);border:2px solid var(--accent);border-radius:18px;padding:18px 12px;font:400 26px var(--display);margin-bottom:6px}
+.bcount{text-align:center;color:var(--muted);font-size:14px;margin-bottom:14px}
+.buckets{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bucket{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px;min-height:96px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.bucket:hover{border-color:var(--accent)}
+.bucket b{font:400 17px var(--display)}
+.bucket span{display:flex;flex-wrap:wrap;gap:4px}
+.bucket i{font-style:normal;font-size:13px;background:var(--good-soft);color:var(--ink);padding:2px 8px;border-radius:99px}
+.dial{display:grid;grid-template-columns:1fr 36px;grid-template-areas:"l v" "r r" "e e";gap:2px 8px;margin-bottom:14px;align-items:center}
+.dial>span{grid-area:l;font-weight:600}.dial>b{grid-area:v;text-align:right;font:400 22px var(--display)}
+.dial input{grid-area:r;width:100%;height:36px;accent-color:var(--accent)}
+.dial small{grid-area:e;display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-top:-6px}
+/* result */
+.result{text-align:center;padding-top:8px}
+.result h1{font-size:34px;margin:8px 0 4px;letter-spacing:-.02em}
+.result .xp{display:inline-flex;gap:8px;align-items:center;margin:14px 0 22px;font-weight:700;font-size:19px;color:var(--gold)}
+.flexcard{text-align:left;background:var(--ink);color:var(--bg);border-radius:20px;padding:20px;margin-bottom:8px}
+.flexcard .k{font:600 13px var(--body);letter-spacing:.08em;text-transform:uppercase;opacity:.7;margin-bottom:8px}
+.flexcard p{font-size:18px;line-height:1.45}
+
+/* ---------- Bewegung ---------- */
+.stage.enter>*{animation:rise .42s cubic-bezier(.2,.8,.2,1) both}
+.stage.enter>*:nth-child(2){animation-delay:.05s}.stage.enter>*:nth-child(3){animation-delay:.1s}
+.stage.enter>*:nth-child(4){animation-delay:.15s}.stage.enter>*:nth-child(5){animation-delay:.2s}
+.stage.enter .opts .opt{animation:rise .4s cubic-bezier(.2,.8,.2,1) both}
+.stage.enter .opts .opt:nth-child(1){animation-delay:.12s}.stage.enter .opts .opt:nth-child(2){animation-delay:.18s}
+.stage.enter .opts .opt:nth-child(3){animation-delay:.24s}.stage.enter .opts .opt:nth-child(4){animation-delay:.3s}
+@keyframes rise{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+.btn,.opt,.cols button,.pool button,.slot,.lesson{transition:transform .12s ease,background-color .18s,border-color .18s}
+.btn:active:not(:disabled),.opt:active:not([disabled]),.cols button:active:not(:disabled),.pool button:active:not(:disabled),.lesson:active{transform:scale(.97)}
+.opt.sel{animation:pick .22s ease-out}
+@keyframes pick{50%{transform:scale(1.025)}}
+.opt.right.pop,.cols button.ok.pop{animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.045)}100%{transform:scale(1)}}
+.opt.wrong.pop,.slot.wrong.pop{animation:sh .38s}
+.seg.on.fill{transform-origin:left;animation:fillseg .45s ease-out}
+.segb.on.fill::before{transform-origin:left;animation:fillseg .45s ease-out}
+@keyframes fillseg{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.conf{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:hidden;z-index:50}
+.conf i{position:absolute;width:9px;height:13px;border-radius:50% 50% 50% 0;opacity:0;animation:conf var(--d,1.4s) cubic-bezier(.2,.7,.3,1) var(--dl,0s) forwards}
+@keyframes conf{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r))}}
+.result.enter .tag{animation:rise .4s both}
+.result.enter h1{animation:rise .5s .08s both}
+.result.enter .xp{animation:rise .5s .2s both}
+.result.enter .xp svg{animation:bob 1s .5s 2 ease-in-out}
+@keyframes bob{50%{transform:translateY(-6px) scale(1.12)}}
+.result.enter .flexcard{animation:flip .7s .45s cubic-bezier(.2,.8,.2,1) both;transform-origin:50% 0}
+@keyframes flip{from{transform:perspective(700px) rotateX(-70deg);opacity:0}to{transform:none;opacity:1}}
+.home-in .lesson,.home-in .chapter{animation:rise .45s both}
+.home-in .lesson:nth-of-type(2){animation-delay:.05s}.home-in .lesson:nth-of-type(3){animation-delay:.1s}.home-in .lesson:nth-of-type(4){animation-delay:.15s}
+.resume{animation:rise .5s both}
+@media (prefers-reduced-motion:reduce){.stage.enter>*,.stage.enter .opts .opt,.opt.sel,.pop,.fill,.result.enter *,.home-in *,.resume{animation:none!important}.conf{display:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+"use strict";
+/* ---------- Inhalt ---------- */
+const CHAPTERS=[
+ {id:"c1",title:"Stil in 5 Minuten",sub:"Rot, weiß, süß, frisch, kräftig: die Wörter, die jede Weinkarte benutzt."},
+ {id:"c2",title:"Rebsorten",sub:"Sechs Sorten, mit denen du viel vom Regal einordnen kannst."},
+ {id:"c3",title:"Im Restaurant",sub:"Probeschluck, Kork und Temperatur ohne Unsicherheit."}
+];
+const LESSONS=[
+{id:"l1",ch:"c1",title:"Warum Rotwein rot ist",sub:"Schalen, Farbe und Tannin",
+ flex:"Champagner besteht häufig aus roten Sorten wie Pinot Noir und Meunier und ist trotzdem hell, weil der Saft schnell abgepresst wird. Nur aus roten Trauben heißt er Blanc de Noirs.",
+ cards:[
+ {t:"choice",vis:"grape",q:"Das ist eine aufgeschnittene blaue Traube. Wo sitzt die dunkle Farbe?",opts:["Im Fruchtfleisch","In der Schale","In den Kernen"],a:1,
+  why:"Das Fruchtfleisch fast aller roten Sorten ist hell. Die Farbe steckt in der Schale. Darum lässt sich aus blauen Trauben auch weißer Wein machen: Man presst sie ab, bevor die Schale Farbe abgibt."},
+ {t:"explore",kind:"skin",q:"Dieselben roten Trauben, nur die Zeit auf der Schale ändert sich.",prompt:"Zieh den Regler ganz nach rechts, oder drücke die Taste Ende."},
+ {t:"choice",q:"Was passiert, wenn man weiße Trauben mit den Schalen vergären lässt?",opts:["Der Wein wird rot","Er wird goldgelb bis orange und etwas herb","Es passiert nichts"],a:1,
+  why:"So entsteht Orange Wine. Die Farbe kommt aus den Schalen, die Herbe von den Tanninen (Gerbstoffe, die den Mund trocken machen, wie bei schwarzem Tee). Es gibt keine feste rechtliche Definition, und auch Luftkontakt prägt den Stil."},
+ {t:"match",q:"Ordne die Methode dem Wein zu.",pairs:[["Direkt gepresst, kaum Schalenkontakt (rote Trauben)","Sehr helles Rosé"],["Einige Stunden auf der Schale","Kräftiges Rosé"],["Mehrere Tage auf der Schale","Rotwein"],["Wochen auf der Schale (weiße Trauben)","Orange Wine"]],
+  why:"Je länger der Schalenkontakt, desto mehr Farbe und Tannin. Rosé aus gemischtem Rot- und Weißwein ist in der EU verboten. Rosé-Champagner ist die Ausnahme."},
+ {t:"choice",tag:"Im Laden",q:"Du magst Rotwein, findest viele aber zu rau. Welche Flasche nimmst du?",opts:["Kräftiger Cabernet mit viel Tannin","Pinot Noir (hell, dünne Schale)","Junger Barolo (sehr tanninreich)"],a:1,
+  why:"Pinot Noir hat eine dünne Schale und ist meist tanninärmer, wirkt also weniger rau und trocken im Mund, ebenso Gamay (Beaujolais). Mehr zu den Sorten kommt in Kapitel 2. Das ist eine Faustregel, keine Garantie. Zu Eiweiß wie Fleisch oder Käse wirken Tannine weicher."}
+ ]},
+{id:"l2",ch:"c1",title:"Süß oder trocken?",sub:"Was „trocken“ wirklich heißt",
+ flex:"„Feinherb“ ist auf deutschen Etiketten rechtlich nicht definiert. Meist liegt der Wein zwischen trocken und halbtrocken.",
+ cards:[
+ {t:"choice",q:"Ein Wein ist trocken. Was heißt das?",opts:["Er schmeckt herb und kratzig","Er enthält kaum Restzucker","Er hat wenig Alkohol"],a:1,
+  why:"Trocken bedeutet: Die Hefe hat fast allen Zucker vergoren. Das raue Gefühl im Mund kommt von Tanninen und hat mit „trocken“ nichts zu tun."},
+ {t:"explore",kind:"sugar",q:"Restzucker in Gramm pro Liter.",prompt:"Zieh den Regler bis zum Ende, oder nutze die Pfeiltasten und Ende."},
+ {t:"choice",q:"Warum bleibt in manchen Weinen Zucker übrig?",opts:["Rotweine sind immer süß","Die Gärung endet, bevor die Hefe allen Zucker verarbeitet hat","Weiße Trauben enthalten keinen Zucker"],a:1,
+  why:"Die Gärung stoppt, wenn der Winzer sie bremst oder wenn die Hefe bei hohem Zuckergehalt aufgibt. Der Rest bleibt als Süße im Wein."},
+ {t:"match",q:"Ordne die Stufe dem Zuckergehalt zu (deutsches Weinrecht).",pairs:[["trocken","bis 4 g/l (bis 9 g/l bei viel Säure)"],["halbtrocken","bis 12 g/l (bis 18 g/l bei viel Säure)"],["lieblich","bis 45 g/l"],["süß","über 45 g/l"]],
+  why:"Bei hoher Säure darf ein Wein mehr Zucker haben und gilt trotzdem als trocken oder halbtrocken, weil die Säure die Süße ausgleicht."},
+ {t:"choice",tag:"Im Laden",q:"Auf dem Etikett steht „feinherb“. Was bedeutet das?",opts:["Es ist genau wie „trocken“ geregelt","Keine feste Definition, meist zwischen trocken und halbtrocken","Der Wein hat besonders viel Tannin"],a:1,
+  why:"Feinherb ist ein Marketingbegriff ohne gesetzliche Grenze. Wer es sicher will, sucht die Angabe „trocken“ oder fragt nach dem Zuckergehalt."}
+ ]},
+{id:"l3",ch:"c1",title:"Säure: die Frische",sub:"Warum manche Weine „knackig“ sind",
+ flex:"Hohe Säure ist einer der Gründe, warum manche Weißweine, etwa Riesling, Jahrzehnte altern können.",
+ cards:[
+ {t:"info",kicker:"Gefühl",title:"Biss in die Zitrone",body:"<p>Stell dir vor, du beißt in eine Zitrone. Dein Mund wird wässrig.</p><p>Genauso erkennst du <b>Säure</b> im Wein: Nach dem Schluck läuft dir das Wasser im Mund zusammen. Säure macht Wein frisch und lebendig. Zu wenig davon wirkt flach, zu viel spitz.</p>",vis:"lemon"},
+ {t:"choice",q:"Wo wächst eher Wein mit viel Säure?",opts:["In heißen, sonnigen Regionen","In kühlen Regionen wie der Mosel oder Chablis","Das hängt nicht vom Klima ab"],a:1,
+  why:"In der Wärme bauen Trauben Säure schneller ab und werden zuckerreicher. In kühlen Lagen bleibt mehr Säure, der Wein wirkt frischer und leichter."},
+ {t:"choice",tag:"Im Restaurant",q:"Du bestellst Austern mit Zitrone. Welcher Wein passt am besten?",opts:["Schwerer Rotwein","Säurebetonter Weißwein, zum Beispiel Sauvignon Blanc","Süßer Likörwein"],a:1,
+  why:"Faustregel: Der Wein sollte mindestens so viel Säure haben wie das Essen. Neben Zitrone wirkt ein säurearmer Wein flach und schwer."},
+ {t:"choice",q:"Ein Wein wirkt flach und plump. Was fehlt ihm wahrscheinlich?",opts:["Säure","Farbe","Alkohol"],a:0,
+  why:"Säure gibt Wein Struktur und Spannung. Fehlt sie, schmeckt er breit und müde, auch wenn er viele Aromen hat."}
+ ]},
+{id:"l4",ch:"c1",title:"Körper: leicht oder kräftig",sub:"Das Gewicht im Mund",
+ flex:"Manche Mosel-Rieslinge haben nur etwa 8 Vol.-% Alkohol, kräftige Rotweine aus warmen Regionen 14 Vol.-% und mehr.",
+ cards:[
+ {t:"info",kicker:"Gefühl",title:"Magermilch, Vollmilch, Sahne",body:"<p>Der <b>Körper</b> beschreibt das Gewicht eines Weins im Mund.</p><p>Ein leichter Wein fühlt sich an wie Magermilch, ein mittlerer wie Vollmilch, ein kräftiger wie Sahne. Den größten Anteil daran hat der Alkohol.</p>",vis:"milk"},
+ {t:"order",q:"Sortiere von leicht nach kräftig.",items:["Riesling von der Mosel","Pinot Noir","Cabernet Sauvignon"],
+  why:"Meist gilt: kühles Klima und dünne Schale ergeben leichtere Weine, warmes Klima und dicke Schale kräftigere."},
+ {t:"choice",q:"Was erhöht den Körper am stärksten?",opts:["Mehr Alkohol, etwa durch reifere Trauben aus warmen Lagen","Eine dunklere Flasche","Ein längerer Korken"],a:0,
+  why:"Warme Lagen bringen zuckerreichere Trauben, daraus entsteht mehr Alkohol. Das gibt dem Wein Gewicht."},
+ {t:"choice",tag:"Zu Hause",q:"Es gibt Salat mit leichter Vinaigrette. Welcher Wein passt eher?",opts:["Leichter, frischer Weißwein","Kräftiger Rotwein aus dem Barrique","Beides gleich gut"],a:0,
+  why:"Wein und Essen sollten ähnlich viel Gewicht haben. Ein kräftiger Wein würde das leichte Gericht erdrücken."}
+ ]},
+{id:"l5",ch:"c2",title:"Drei Weißweinsorten",sub:"Riesling, Sauvignon Blanc, Chardonnay",
+ flex:"Auf Weinen aus der Alten Welt steht oft nur der Ort: Sancerre ist Sauvignon Blanc, Chablis ist Chardonnay. Wer die Sorte kennt, entschlüsselt das Etikett.",
+ cards:[
+ {t:"info",kicker:"Sorte 1",title:"Riesling",body:"<p>Frisch, mit viel Säure. Duftet nach Zitrus, Apfel und Pfirsich. Gibt es von knochentrocken bis süß. Deutschland ist der größte Rieslingerzeuger der Welt.</p>",prof:[["Säure",5],["Körper",2]],chips:["Zitrus","Pfirsich","Apfel","Mosel","Rheingau"]},
+ {t:"info",kicker:"Sorte 2",title:"Sauvignon Blanc",body:"<p>Knackig und aromatisch, mit grünen Noten: frisch geschnittenes Gras, Stachelbeere, Paprika. Typisch von der Loire und aus Neuseeland.</p>",prof:[["Säure",5],["Körper",2]],chips:["Gras","Stachelbeere","Zitrus","Sancerre","Marlborough"]},
+ {t:"info",kicker:"Sorte 3",title:"Chardonnay",body:"<p>Von sich aus eher neutral. Den Stil macht der Ausbau: im Stahltank frisch mit Apfel und Zitrus, im Holzfass kommt Vanille vom Holz, und Butter-Noten entstehen durch den biologischen Säureabbau.</p>",prof:[["Säure",3],["Körper",4]],chips:["Apfel","Butter","Vanille","Chablis","Burgund"]},
+ {t:"match",q:"Ordne die Sorte dem Merkmal zu.",pairs:[["Riesling","Zitrus, Pfirsich, viel Säure"],["Sauvignon Blanc","Gras und Stachelbeere"],["Chardonnay","Stil hängt vom Fass ab"]],
+  why:"Eine Sorte hat Grundmerkmale, die Region und Ausbau abwandeln."},
+ {t:"choice",tag:"Im Laden",q:"Der Verkäufer empfiehlt einen Chablis. Welche Sorte steckt drin?",opts:["Sauvignon Blanc","Riesling","Chardonnay"],a:2,
+  why:"Chablis liegt im Burgund und besteht aus Chardonnay, meist ohne Holz und deshalb frisch und mineralisch."}
+ ]},
+{id:"l6",ch:"c2",title:"Drei Rotweinsorten",sub:"Pinot Noir, Cabernet Sauvignon, Merlot",
+ flex:"Rotes Burgund ist fast immer Pinot Noir. Rotwein aus Bordeaux ist meist eine Mischung aus Merlot und Cabernet Sauvignon.",
+ cards:[
+ {t:"info",kicker:"Sorte 1",title:"Pinot Noir",body:"<p>Heller, eleganter Rotwein mit dünner Schale. Duftet nach Kirsche und Erdbeere. Heißt in Deutschland Spätburgunder.</p>",prof:[["Säure",4],["Körper",2],["Tannin",2]],chips:["Kirsche","Erdbeere","Burgund","Spätburgunder"]},
+ {t:"info",kicker:"Sorte 2",title:"Cabernet Sauvignon",body:"<p>Dicke Schale, viel Farbe, viel Tannin. Duftet nach schwarzer Johannisbeere und manchmal Paprika. Braucht oft Zeit zum Reifen.</p>",prof:[["Säure",4],["Körper",5],["Tannin",5]],chips:["Johannisbeere","Zeder","Bordeaux","Napa Valley"]},
+ {t:"info",kicker:"Sorte 3",title:"Merlot",body:"<p>Weicher und runder als Cabernet, mit weniger Tannin. Duftet nach Pflaume und dunklen Kirschen. Wichtigste Sorte im Bordeaux.</p>",prof:[["Säure",3],["Körper",4],["Tannin",3]],chips:["Pflaume","Schokolade","Bordeaux"]},
+ {t:"match",q:"Ordne die Sorte dem Merkmal zu.",pairs:[["Pinot Noir","hell, Kirsche, wenig Tannin"],["Cabernet Sauvignon","dunkel, viel Tannin"],["Merlot","weich und pflaumig"]],
+  why:"Die Dicke der Schale und das Klima bestimmen, wie viel Tannin und Farbe im Wein landet."},
+ {t:"choice",tag:"Im Restaurant",q:"Du willst zum Steak einen Rotwein, der Kraft hat und das Fleisch aushält. Welche Sorte?",opts:["Pinot Noir","Cabernet Sauvignon","Riesling"],a:1,
+  why:"Die Tannine des Cabernet verbinden sich mit dem Eiweiß im Fleisch und wirken dadurch weicher. Ein leichter Pinot könnte untergehen."}
+ ]},
+{id:"l7",ch:"c3",title:"Probeschluck und Kork",sub:"Wofür der Schluck da ist",
+ flex:"Ein Schraubverschluss ist kein Zeichen für schlechten Wein. Er macht Korkschmecker praktisch unmöglich und wird auch bei sehr guten Weinen genutzt.",
+ cards:[
+ {t:"choice",tag:"Im Restaurant",q:"Der Kellner schenkt dir einen Schluck zum Probieren ein. Wofür ist er?",opts:["Um zu prüfen, ob dir der Wein schmeckt","Um zu prüfen, ob der Wein fehlerfrei ist","Um den Preis zu bestätigen"],a:1,
+  why:"Der Schluck dient der Fehlerkontrolle. Dass dir ein korrekter Wein nicht schmeckt, ist kein Grund zur Reklamation."},
+ {t:"choice",tag:"Im Restaurant",q:"Der Kellner reicht dir den Korken. Was bringt dir das Riechen daran?",opts:["Wenig: Ob der Wein fehlerhaft ist, zeigt erst der Wein im Glas","Er verrät den Jahrgang und die Qualität","Er zeigt sicher, ob der Wein süß ist"],a:0,
+  why:"Der Korken zeigt höchstens, ob er feucht und intakt war. Fehler erkennst du am Wein im Glas."},
+ {t:"choice",q:"Der Wein riecht nach nassem Karton und Keller. Was ist das?",opts:["Ein Zeichen für gute Reife","Korkschmecker","Normaler Duft bei Rotwein"],a:1,
+  why:"Korkschmecker (TCA) entsteht meist durch Schimmelpilze und Chlorverbindungen im Naturkork. Der Wein riecht dumpf und schmeckt flach. Er darf zurückgegeben werden."},
+ {t:"match",q:"Ordne den Geruch dem Fehler zu.",pairs:[["Korkschmecker","nasser Karton, Keller"],["Oxidation","Apfelmus, Sherry"],["Böckser","Zündholz, faule Eier"]],
+  why:"Böckser verfliegt oft nach etwas Luft, Korkschmecker nicht."},
+ {t:"order",q:"Bringe den Probeschluck in die richtige Reihenfolge.",items:["Farbe ansehen","Kurz riechen","Schwenken und nochmal riechen","Einen Schluck nehmen"],
+  why:"Erst schauen, dann riechen, dann schmecken. Beim Schwenken kommt mehr Duft aus dem Glas."}
+ ]},
+{id:"l8",ch:"c3",title:"Die richtige Temperatur",sub:"Warum Kühlschrank zu kalt ist",
+ flex:"„Zimmertemperatur“ für Rotwein stammt vermutlich aus der Zeit ungeheizter Häuser. Gemeint waren 16 bis 18 °C, nicht die heutigen 22 °C.",
+ cards:[
+ {t:"explore",kind:"temp",q:"Welche Temperatur passt zu welchem Wein?",prompt:"Zieh den Regler weit nach rechts, oder nutze die Pfeiltasten und Ende."},
+ {t:"choice",q:"Weißwein kommt direkt aus dem Kühlschrank (4 °C). Was passiert?",opts:["Die Aromen bleiben verschlossen","Der Alkohol wirkt stechend","Nichts, das ist ideal"],a:0,
+  why:"Kälte dämpft Duft und Geschmack. Lass den Wein ein paar Minuten im Glas wärmer werden."},
+ {t:"choice",tag:"Im Sommer",q:"Der Rotwein ist auf der Terrasse 25 °C warm. Was machst du?",opts:["Er bleibt so","15 bis 20 Minuten in den Kühlschrank oder Kübel","Viele Eiswürfel ins Glas"],a:1,
+  why:"Bei 25 °C wirkt der Alkohol dominant und der Wein breit. Kurz abkühlen bringt ihn auf 16 bis 18 °C."},
+ {t:"match",q:"Ordne die Serviertemperatur zu.",pairs:[["Sekt","6 bis 8 °C"],["Weißwein","8 bis 12 °C"],["Leichter Rotwein","14 bis 16 °C"],["Kräftiger Rotwein","16 bis 18 °C"]],
+  why:"Leichte, frische Weine vertragen mehr Kälte. Kräftige, tanninreiche Weine brauchen mehr Wärme, sonst wirken sie hart."}
+ ]}
+];
+
+/* ---------- Spirituosen ---------- */
+const SP_CHAPTERS=[
+ {id:"s1",dom:"spirits",title:"Grundlagen",sub:"Destillation, Alkoholgehalt, Brennblasen und Fassreifung."},
+ {id:"s2",dom:"spirits",title:"Whisky",sub:"Von Schottland bis Japan: Sorten, Regionen und wie du den richtigen findest."}
+];
+const SP_LESSONS=[
+{id:"s1",ch:"s1",title:"Vom Wein zum Brand",sub:"Gärung und Destillation",
+ flex:"Hefe stirbt bei etwa 15 Vol.-% Alkohol ab. Deshalb kann Gärung allein nie einen Whisky mit 40 % erzeugen. Dafür braucht man die Destillation.",
+ cards:[
+ {t:"info",kicker:"Grundidee",title:"Alkohol aufkonzentrieren",body:"<p>Zuerst vergärt Hefe Zucker zu Alkohol. Das ergibt Wein, Bier oder Maische mit etwa 5 bis 15 Vol.-%.</p><p>Dann wird die Flüssigkeit erhitzt. <b>Alkohol verdampft bei etwa 78 °C, Wasser erst bei 100 °C.</b> Der Dampf wird gekühlt und wieder flüssig. Das Ergebnis ist das <b>Destillat</b> mit viel mehr Alkohol.</p>"},
+ {t:"choice",q:"Warum lässt sich Alkohol durch Erhitzen vom Wasser trennen?",opts:["Alkohol siedet früher als Wasser, der Dampf ist daher alkoholreicher","Alkohol ist schwerer als Wasser und sinkt ab","Wasser verdampft zuerst"],a:0,
+  why:"Reiner Alkohol siedet bei etwa 78 °C, Wasser bei 100 °C. Der Dampf ist deshalb alkoholreicher als die Flüssigkeit, aber nicht rein. Aromastoffe steigen mit auf."},
+ {t:"order",q:"Bringe den Weg zur Spirituose in die richtige Reihenfolge.",items:["Hefe vergärt Zucker zu Alkohol","Die Flüssigkeit wird erhitzt","Alkoholreicher Dampf steigt auf","Der Dampf wird gekühlt und wird flüssig"],
+  why:"Gärung schafft den Alkohol, Destillation konzentriert ihn."},
+ {t:"match",q:"Ordne den Rohstoff der Spirituose zu.",pairs:[["Trauben","Cognac und Brandy"],["Zuckerrohr","Rum"],["Agave","Tequila"],["Getreide","Whisky"]],
+  why:"Jede Spirituose beginnt mit einem Rohstoff, der Zucker oder Stärke liefert. Gin ist eine Ausnahme: Er beginnt meist mit neutralem Alkohol und bekommt seinen Geschmack durch Wacholder."},
+ {t:"choice",tag:"An der Bar",q:"Ein Gin schmeckt nach Wacholder. Woher kommt das?",opts:["Aus dem Fass","Aus den Botanicals, die mit destilliert oder zugegeben werden","Aus dem Zucker der Trauben"],a:1,
+  why:"Gin ist neutraler Alkohol mit Wacholder und anderen Botanicals wie Koriander oder Zitrusschalen. Ein Fass spielt meist keine Rolle."}
+ ]},
+{id:"s2",ch:"s1",title:"Alkohol und Proof",sub:"Vol.-%, Fassstärke und Navy Strength",
+ flex:"Navy Strength steht für 57,15 Vol.-%, das entspricht 100 Proof im alten britischen System (in den USA wären 100 Proof nur 50 %). Die Bezeichnung findet man heute vor allem bei Gin und Rum. Bei dieser Stärke brannte Schießpulver noch, das mit der Spirituose getränkt war.",
+ cards:[
+ {t:"explore",kind:"abv",q:"Wie viel Alkohol steckt im Glas?",prompt:"Zieh den Regler zu 57 Vol.-% oder mehr."},
+ {t:"choice",q:"Auf einer amerikanischen Flasche steht 86 Proof. Wie viele Vol.-% sind das?",opts:["86 Vol.-%","43 Vol.-%","172 Vol.-%"],a:1,
+  why:"Das amerikanische Proof ist das Doppelte der Vol.-%. 86 Proof sind also 43 Vol.-%."},
+ {t:"choice",q:"Was bedeutet „Fassstärke“ (cask strength)?",opts:["Der Whisky wurde im besonders großen Fass gereift","Er wird ohne Verdünnen so abgefüllt, wie er aus dem Fass kommt","Er hat besonders viel Zucker"],a:1,
+  why:"Meist wird Spirituose vor dem Abfüllen mit Wasser auf Trinkstärke gebracht. Bei Fassstärke bleibt sie unverdünnt, oft bei 50 bis 65 Vol.-%."},
+ {t:"choice",tag:"Im Laden",q:"Ein Whisky hat 40 Vol.-%, ein anderer 46 Vol.-%. Was lässt sich daraus ableiten?",opts:["Der mit 40 % ist besser, weil er milder ist","Der mit 46 % wurde meist weniger verdünnt, ob er dir besser schmeckt, bleibt offen","Beide schmecken gleich, weil nur der Alkohol zählt"],a:1,
+  why:"Höhere Stärke heißt oft: weniger Wasser zugesetzt und mehr Duft im Glas. Besser ist er deshalb nicht automatisch. Nach unten lässt sich jede Stärke mit Wasser anpassen."}
+ ]},
+{id:"s3",ch:"s1",title:"Brennblase oder Kolonne",sub:"Zwei Arten zu destillieren",
+ flex:"Aeneas Coffey patentierte 1830 die bis heute gebräuchliche Bauform der Kolonne. Sie erlaubte, milden Grain Whisky in großen Mengen zu brennen, und damit den Siegeszug von Blended Whisky.",
+ cards:[
+ {t:"info",kicker:"Technik",title:"Zwei Bauweisen",body:"<p>In der <b>Brennblase</b> (Pot Still) wird Charge für Charge destilliert. Das Destillat behält viel Aroma und Körper.</p><p>In der <b>Kolonne</b> (Column Still) läuft die Maische ununterbrochen durch mehrere Böden. Das Destillat ist stärker und neutraler.</p>"},
+ {t:"match",q:"Ordne die Bauweise dem Merkmal zu.",pairs:[["Brennblase (Pot Still)","Charge für Charge, aromareich"],["Kolonne (Column Still)","kontinuierlich, leicht und neutral"]],
+  why:"Kleine, kupferne Brennblasen stehen für handwerkliche Spirituosen. Kolonnen liefern große Mengen sauberen Alkohol."},
+ {t:"choice",tag:"An der Bar",q:"Wie wird ein sehr neutraler, leichter Wodka am häufigsten destilliert?",opts:["In der Kolonne, oft mehrfach","Nur einmal in einer kleinen Brennblase","Gar nicht, er wird nur gefiltert"],a:0,
+  why:"Wodka soll möglichst neutral sein. Dafür eignet sich die Kolonne, die den Alkohol stark reinigt."},
+ {t:"lab",kind:"cut"},
+ {t:"choice",q:"Cognac wird traditionell in einer kleinen Brennblase gebrannt. Was bringt das?",opts:["Mehr Aroma und Körper im Destillat","Weniger Alkohol","Eine hellere Farbe"],a:0,
+  why:"Die Brennblase lässt mehr Begleitstoffe durch. Das gibt dem Cognac Fruchtigkeit und Charakter."}
+ ]},
+{id:"s4",ch:"s1",title:"Fassreifung",sub:"Was das Holz aus dem Destillat macht",
+ flex:"In Schottland verdunsten pro Jahr etwa 2 % des Fassinhalts, der Engelsanteil. Nach 20 Jahren sind nur noch etwa zwei Drittel im Fass.",
+ cards:[
+ {t:"explore",kind:"barrel",q:"Frisches Destillat ist klar. Was passiert im Fass?",prompt:"Zieh den Regler bis etwa 20 Jahre."},
+ {t:"choice",q:"Was gibt das Eichenfass der Spirituose?",opts:["Nur Farbe und etwas Süße","Farbe, Aromen wie Vanille und Gewürz, und sanften Sauerstoffkontakt","Zusätzlichen Alkohol aus dem Holz"],a:1,
+  why:"Das Holz gibt Aromen ab und lässt winzige Mengen Sauerstoff durch. Beides rundet das Destillat ab."},
+ {t:"match",q:"Ordne das Fass dem typischen Aroma zu.",pairs:[["Ex-Bourbon-Fass","Vanille, Kokos"],["Sherryfass","Rosinen, Nüsse, Gewürz"],["Edelstahltank","bleibt klar und frisch"]],
+  why:"Gebrauchte Fässer geben ihr früheres Aroma weiter. Im Edelstahltank passiert keine Holzreifung."},
+ {t:"choice",tag:"Im Laden",q:"Ein 25 Jahre alter Whisky ist viel teurer als ein 12 Jahre alter. Ein Grund dafür?",opts:["Er enthält mehr Alkohol, weil er länger im Fass lag","Durch den Engelsanteil ist viel weniger Inhalt übrig und das Lagern kostet Jahre","Das Fass hat dem Whisky ein anderes Land gegeben"],a:1,
+  why:"Der Alkoholgehalt steigt mit der Lagerzeit nicht von selbst, er kann sogar sinken. Teuer wird alter Whisky, weil Jahr für Jahr Inhalt verdunstet und das Lager Geld bindet."}
+ ]},
+{id:"s5",ch:"s2",title:"Was ist Whisky?",sub:"Getreide, Fass und Regeln",
+ flex:"Das Wort Whisky kommt vom gälischen „uisge beatha“, Wasser des Lebens.",
+ cards:[
+ {t:"info",kicker:"Grundlagen",title:"Getreide im Holzfass",body:"<p>Whisky ist ein Destillat aus vergorener <b>Getreidemaische</b>, das im <b>Holzfass</b> reift. Genutzt werden Gerste, Mais, Roggen und Weizen.</p><p>Scotch, Irish und Canadian müssen mindestens <b>3 Jahre</b> reifen, Scotch in Eichenfässern, und mindestens 40 Vol.-% haben. Bei Bourbon gibt es erst ab „Straight“ (2 Jahre) eine Mindestzeit.</p>"},
+ {t:"choice",q:"Wie lange muss Scotch mindestens im Eichenfass reifen?",opts:["1 Jahr","3 Jahre","12 Jahre"],a:1,
+  why:"Drei Jahre sind die Untergrenze. Viele Whiskys reifen deutlich länger. Steht eine Zahl auf dem Etikett, nennt sie das Alter des jüngsten Anteils."},
+ {t:"choice",q:"Whisky oder Whiskey? Was stimmt meist?",opts:["Schottland schreibt „Whisky“, Irland und die USA „Whiskey“","Das ist nur eine Frage des Preises","Mit „e“ wird er in Schottland geschrieben"],a:0,
+  why:"Schottland, Japan und Kanada schreiben meist „Whisky“, Irland und die USA meist „Whiskey“. Einzelne Marken weichen ab."},
+ {t:"choice",tag:"An der Bar",q:"Warum ist Whisky bräunlich, ein frisch gebrannter Brand aber klar?",opts:["Wegen Farbstoff in der Maische","Weil er im Holzfass Farbe aufnimmt","Weil er stärker erhitzt wird"],a:1,
+  why:"Die goldene bis braune Farbe stammt überwiegend vom Holz. Manche Hersteller ergänzen sie mit Zuckerkulör."}
+ ]},
+{id:"s6",ch:"s2",title:"Wie Whisky entsteht",sub:"Mälzen, Gären, Brennen, Reifen",
+ flex:"Der typische Torfrauch mancher Whiskys kommt vom Trocknen des Malzes über Torffeuer. Auch das ausgekohlte Fass kann leichte Röstnoten beisteuern.",
+ cards:[
+ {t:"order",q:"Bringe die Schritte der Whiskyherstellung in Reihenfolge.",items:["Gerste mälzen","Maischen und gären","Destillieren","Im Fass reifen lassen"],
+  why:"Malz liefert den Zucker, Hefe macht Alkohol, die Brennblase konzentriert ihn, das Fass gibt Reife."},
+ {t:"choice",q:"Wozu wird Gerste gemälzt?",opts:["Um sie zu färben","Um Enzyme zu aktivieren, die Stärke in Zucker verwandeln","Um Alkohol zuzusetzen"],a:1,
+  why:"Beim Keimen entstehen Enzyme. Sie wandeln die Stärke der Gerste in vergärbaren Zucker um."},
+ {t:"choice",q:"Wo kommt der Rauchgeschmack mancher Whiskys her?",opts:["Aus dem Torffeuer beim Trocknen des Malzes","Aus dem Kupfer der Brennblase","Aus der Hefe"],a:0,
+  why:"Wird das gekeimte Malz über Torffeuer getrocknet, nimmt es Raucharomen auf. Ein Teil davon bleibt bis ins Glas erhalten."},
+ {t:"choice",tag:"Im Laden",q:"Du magst keinen Rauchgeschmack. Welcher Hinweis auf dem Etikett warnt dich?",opts:["„Peated“ oder „Torf“","„Gerste“","„Fassstärke“"],a:0,
+  why:"„Peated“ heißt: Das Malz wurde über Torf getrocknet. Je stärker, desto rauchiger."}
+ ]},
+{id:"s7",ch:"s2",title:"Single Malt, Blend und Co.",sub:"Was das Etikett wirklich sagt",
+ flex:"Die Altersangabe auf Scotch nennt immer den jüngsten Whisky in der Flasche. Eine „12“ kann also auch ältere Anteile enthalten.",
+ cards:[
+ {t:"match",q:"Ordne den Begriff der Bedeutung zu.",pairs:[["Single Malt","nur Malzgerste, eine Brennerei, Pot Stills"],["Blended Scotch","Malt und Grain gemischt"],["Single Cask","aus einem einzigen Fass"],["Grain Whisky","meist Mais oder Weizen, Kolonne"]],
+  why:"„Single“ bei Single Malt heißt: eine Brennerei, nicht ein Fass. Ein Single Cask kommt aus einem einzigen Fass."},
+ {t:"choice",q:"Auf dem Etikett steht „12 Jahre“. Was heißt das?",opts:["Der Whisky wurde 12 Jahre lang abgefüllt","Der jüngste enthaltene Whisky ist mindestens 12 Jahre alt","Der Durchschnitt liegt bei genau 12 Jahren"],a:1,
+  why:"Bei Scotch zählt der jüngste Bestandteil. Das schützt dich vor Etiketten, die nur den ältesten Anteil nennen."},
+ {t:"choice",tag:"Im Laden",q:"Blended Scotch ist immer schlechter als Single Malt. Stimmt das?",opts:["Ja, immer","Nein, viele sehr gute Whiskys sind Blends","Nur wenn er jünger als 12 Jahre ist"],a:1,
+  why:"Blender mischen Whiskys für ein stimmiges Gesamtbild. Auch viele Spitzenabfüllungen sind Blends."},
+ {t:"choice",q:"Was verrät „Non-Age-Statement“ (NAS)?",opts:["Der Whisky ist ungültig","Auf dem Etikett steht kein Alter","Er ist Fassstärke"],a:1,
+  why:"Ohne Altersangabe kann der Whisky auch sehr gut sein. Alter allein sagt wenig über Qualität."}
+ ]},
+{id:"s8",ch:"s2",title:"Schottlands Regionen",sub:"Speyside, Islay und Co.",
+ flex:"Rauchiger Whisky ist nicht auf Islay beschränkt. Auch Highlands, Inseln und Länder wie Japan machen getorfte Whiskys.",
+ cards:[
+ {t:"info",kicker:"Überblick",title:"Fünf offizielle Regionen",body:"<p>Schottland kennt fünf offizielle Whisky-Regionen: <b>Speyside, Highlands, Lowlands, Islay und Campbeltown</b>.</p><p>Die Region gibt eine erste Orientierung zum Stil, aber jede Brennerei hat ihre eigene Handschrift.</p>"},
+ {t:"match",q:"Ordne die Region dem typischen Stil zu.",pairs:[["Speyside","fruchtig, süß, mild"],["Islay","Torf, Rauch, Meer"],["Lowlands","leicht und sanft"],["Campbeltown","salzig und ölig"]],
+  why:"Das sind Tendenzen, keine Regeln. Auf Islay gibt es auch milde Whiskys, in Speyside auch kräftige."},
+ {t:"choice",tag:"An der Bar",q:"Du magst Rauch und Meeresluft im Glas. Welche Region probierst du?",opts:["Islay","Speyside","Lowlands"],a:0,
+  why:"Islay ist bekannt für torfige, rauchig-maritime Whiskys. Auch Campbeltown und die Inseln wie Skye bringen Salz und Rauch."},
+ {t:"choice",tag:"Im Laden",q:"Du willst einen milden, fruchtigen Einstieg. Welche Region passt am ehesten?",opts:["Speyside","Islay","Campbeltown"],a:0,
+  why:"Speyside-Whiskys sind oft fruchtig und süß, mit wenig Rauch."}
+ ]},
+{id:"s9",ch:"s2",title:"Bourbon, Rye und Tennessee",sub:"Amerikanische Regeln",
+ flex:"Bourbon muss nicht aus Kentucky stammen, der Großteil wird dort aber gebrannt.",
+ cards:[
+ {t:"match",q:"Ordne die Art ihrer Regel zu.",pairs:[["Bourbon","mindestens 51 % Mais, neue ausgekohlte Eichenfässer"],["Rye","mindestens 51 % Roggen, würzig"],["Tennessee Whiskey","wird vor der Reifung durch Holzkohle gefiltert"],["Scotch","mindestens 3 Jahre im Eichenfass"]],
+  why:"Bourbon braucht neue, innen ausgebrannte Eichenfässer. Die gebrauchten Fässer gehen oft an Schottland, Irland und andere Länder."},
+ {t:"choice",q:"Welche Zutat muss im Bourbon mindestens zu 51 % stecken?",opts:["Roggen","Mais","Gerste"],a:1,
+  why:"Mais gibt Bourbon seine Süße. Das Mischverhältnis enthält oft auch Roggen und gemälzte Gerste."},
+ {t:"choice",tag:"An der Bar",q:"Für einen Old Fashioned willst du eine würzige, trockene Basis. Was passt?",opts:["Rye Whiskey","Weißer Rum","Wodka"],a:0,
+  why:"Rye bringt Würze und Trockenheit. Viele Bartender verwenden ihn für Klassiker wie Manhattan und Old Fashioned."}
+ ]},
+{id:"s10",ch:"s2",title:"Irland, Japan, Kanada",sub:"Weitere Whisky-Länder",
+ flex:"Japan orientiert sich am schottischen Vorbild. Yamazaki, Japans erste kommerzielle Whisky-Brennerei, wurde 1923 gegründet. Gebrannt wird dort seit 1924.",
+ cards:[
+ {t:"info",kicker:"Länder",title:"Drei Stile",body:"<p><b>Irland:</b> oft dreifach destilliert, weich und leicht. Pot-Still-Whiskey nutzt gemälzte und ungemälzte Gerste.</p><p><b>Japan:</b> Vorbild Schottland, bekannt für feine Blends und Fässer aus heimischer Mizunara-Eiche. Bis 2021 gab es kaum Regeln, was „japanischer Whisky“ heißen darf.</p><p><b>Kanada:</b> meist milde Blends aus einem Basiswhisky, oft aus Mais, und einem würzigen Aromawhisky, oft aus Roggen. Im Alltag heißt Canadian Whisky oft „Rye“.</p>"},
+ {t:"match",q:"Ordne das Land dem Merkmal zu.",pairs:[["Irland","oft dreifach destilliert, weich"],["Japan","Blending-Kultur, oft Mizunara-Eiche"],["Kanada","meist milde Blends"]],
+  why:"Dreifache Destillation macht den Brand oft leichter und reiner, doppelte gibt es aber auch. Japan lernte das Handwerk in Schottland und hat daraus einen eigenen Stil entwickelt."},
+ {t:"choice",tag:"An der Bar",q:"Du suchst einen besonders sanften Whiskey für den Einstieg. Was passt?",opts:["Ein irischer Whiskey","Ein stark getorfter Islay","Ein Fassstärke-Rye"],a:0,
+  why:"Irische Whiskeys gelten oft als weich und zugänglich, gut für den Einstieg."}
+ ]},
+{id:"s11",ch:"s2",title:"Whisky probieren und kaufen",sub:"Nase, Wasser, Etikett",
+ flex:"Alter bedeutet nicht automatisch Qualität. Ein junger Whisky mit gutem Fass kann besser sein als ein alter, müder.",
+ cards:[
+ {t:"order",q:"Bringe das Probieren in die richtige Reihenfolge.",items:["Farbe ansehen","Vorsichtig riechen","Einen Schluck pur nehmen","Ein paar Tropfen Wasser zugeben","Nochmal riechen und probieren"],
+  why:"Erst pur kennenlernen, dann mit Wasser vergleichen. Riech zuerst mit Abstand, damit der Alkohol die Nase nicht betäubt."},
+ {t:"choice",q:"Warum gibt man ein paar Tropfen Wasser in den Whisky?",opts:["Um den Preis pro Glas zu senken","Weil Wasser Aromen freisetzen kann und den Alkohol milder wirken lässt","Weil Wasser den Whisky länger haltbar macht"],a:1,
+  why:"Wasser senkt den Alkoholanteil, dadurch treten manche Aromastoffe stärker hervor, und der Whisky wirkt milder."},
+ {t:"choice",tag:"Im Laden",q:"Du willst einen guten Whisky bis 40 €. Worauf achtest du?",opts:["Auf die Zahl der Jahre allein","Auf Region, Fassart und Bewertungen, nicht nur aufs Alter","Auf die Flaschenform"],a:1,
+  why:"Alter ist nur ein Merkmal. Fassart, Region und die eigene Vorliebe zählen mehr."}
+ ]}
+];
+
+CHAPTERS.forEach(c=>c.dom=c.dom||"wine");LESSONS.forEach(l=>l.dom=l.dom||"wine");
+SP_LESSONS.forEach(l=>l.dom="spirits");
+CHAPTERS.push(...SP_CHAPTERS);LESSONS.push(...SP_LESSONS);
+/* ---------- Wein, Erweiterung ---------- */
+const W_CHAPTERS=[
+ {id:"c4",title:"Ort und Klima",sub:"Warum Wein nach seiner Heimat schmeckt."},
+ {id:"c5",title:"Regionen",sub:"Frankreich, Italien, Spanien und Deutschland im Überblick."},
+ {id:"c6",title:"Das Etikett",sub:"Jahrgang, Herkunft und Stufen entschlüsseln."},
+ {id:"c7",title:"Essen und Aromen",sub:"Was passt zusammen, und was riechst du im Glas?"}
+];
+const FR=[{id:"champagne",s:"c",x:205,y:78,r:13,label:"Champagne"},{id:"elsass",s:"c",x:256,y:100,r:11,label:"Elsass"},{id:"burgund",s:"c",x:214,y:138,r:13,label:"Burgund"},{id:"loire",s:"c",x:128,y:112,r:13,label:"Loire"},{id:"bordeaux",s:"c",x:105,y:195,r:13,label:"Bordeaux"},{id:"rhone",s:"c",x:226,y:178,r:12,label:"Rhône"},{id:"provence",s:"c",x:250,y:224,r:11,label:"Provence"}];
+const LBL=[{id:"producer",s:"r",x:30,y:30,w:200,h:26,label:"Erzeuger"},{id:"year",s:"r",x:80,y:62,w:100,h:42,label:"Jahrgang"},{id:"grape",s:"r",x:60,y:106,w:140,h:28,label:"Rebsorte"},{id:"quality",s:"r",x:70,y:136,w:120,h:22,label:"Prädikat"},{id:"taste",s:"r",x:70,y:160,w:120,h:22,label:"Geschmack"},{id:"origin",s:"r",x:60,y:190,w:140,h:26,label:"Herkunft"},{id:"alc",s:"r",x:22,y:232,w:100,h:28,label:"Alkohol"},{id:"vol",s:"r",x:150,y:232,w:92,h:28,label:"Füllmenge"}];
+const SLOPE=[{id:"suedhang",s:"p",pts:"60,52 128,148 98,152 52,82",label:"Südhang"},{id:"nordhang",s:"p",pts:"180,152 247,68 264,94 205,152",label:"Nordhang"},{id:"tal",s:"r",x:122,y:154,w:62,h:26,label:"Talboden"}];
+const W_LESSONS=[
+{id:"w1",ch:"c1",title:"Tannin zum Anfassen",sub:"Warum Rotwein manchmal rau ist",
+ flex:"Auch Eichenfässer geben Tannine ab. Darum können Weißweine aus dem Holzfass leicht herb wirken.",
+ cards:[
+ {t:"info",kicker:"Gefühl",title:"Der Tee, der zu lange zieht",body:"<p>Lässt du schwarzen Tee zu lange ziehen, wird er herb und trocken im Mund. Schuld sind <b>Gerbstoffe</b>.</p><p>Im Wein heißen sie <b>Tannine</b>. Sie stecken in Schalen, Kernen und Stielen der Trauben und im Eichenholz. Rotwein hat viel davon, weil er mit den Schalen gärt.</p>"},
+ {t:"explore",kind:"tea",q:"Wie herb wird dein Tee?",prompt:"Zieh die Ziehzeit auf 8 Minuten oder mehr."},
+ {t:"choice",q:"Wo spürst du Tannin im Mund?",opts:["Als trockenes, raues Gefühl an Zahnfleisch und Zunge","Als Brennen im Hals","Als Süße an der Zungenspitze"],a:0,why:"Tannin zieht die Schleimhaut zusammen. Das Brennen im Hals kommt dagegen vom Alkohol."},
+ {t:"choice",q:"Warum hat Weißwein meist kaum Tannin?",opts:["Er wird meist ohne Schalen vergoren","Er enthält keinen Alkohol","Er wird kälter getrunken"],a:0,why:"Tannine stammen vor allem aus Schalen und Kernen. Weißwein wird meist vor der Gärung abgepresst."},
+ {t:"choice",tag:"Zu Hause",q:"Dein Rotwein ist dir zu rau. Was macht ihn im Mund weicher?",opts:["Ein Stück Steak oder Käse dazu","Ein sehr süßer Nachtisch dazu","Den Wein stark kühlen"],a:0,why:"Eiweiß und Fett binden Tannine und machen sie weicher. Zu Süßem wirken tanninreiche Weine oft noch herber, und Kälte betont Tannine."}
+ ]},
+{id:"w2",ch:"c2",title:"Mischen wie ein Kellermeister",sub:"Cuvée und Assemblage",
+ flex:"Die meisten Champagner sind eine Mischung aus mehreren Sorten und oft auch aus mehreren Jahrgängen.",
+ cards:[
+ {t:"explore",kind:"blend",q:"Cabernet und Merlot im Mischpult.",prompt:"Zieh den Cabernet-Anteil auf 90 % oder mehr."},
+ {t:"choice",q:"Warum mischen Winzer verschiedene Sorten?",opts:["Um Stärken auszugleichen und jedes Jahr einen stimmigen Stil zu erreichen","Weil Mischen überall vorgeschrieben ist","Um den Wein billiger zu färben"],a:0,why:"Jede Sorte bringt etwas mit, etwa Struktur oder Weichheit. Mischen gleicht schwächere Jahre aus."},
+ {t:"match",q:"Ordne die Mischung der Herkunft zu.",pairs:[["Cabernet Sauvignon + Merlot","Bordeaux"],["Chardonnay + Pinot Noir + Meunier","Champagner"],["Tempranillo + Garnacha","Rioja"],["Grenache + Syrah + Mourvèdre","Südliche Rhône"]],why:"Solche Mischungen heißen Cuvée oder Assemblage. In vielen Regionen sind sie die Regel."},
+ {t:"choice",tag:"Im Laden",q:"Auf der Flasche steht keine Rebsorte, nur „Bordeaux“. Was erwartest du?",opts:["Meist eine Mischung aus mehreren Sorten","Nur Pinot Noir","Reinen Riesling"],a:0,why:"Rote Bordeaux sind meist Mischungen aus Merlot und Cabernet Sauvignon, oft mit weiteren Sorten."}
+ ]},
+{id:"w3",ch:"c4",title:"Sonne macht Zucker",sub:"Wie das Klima den Wein formt",
+ flex:"Der Klimawandel verschiebt den Weinbau nach Norden: In Südengland entstehen heute viel beachtete Schaumweine.",
+ cards:[
+ {t:"explore",kind:"climate",q:"Was passiert, wenn es wärmer wird?",prompt:"Zieh den Regler auf 21 °C oder mehr."},
+ {t:"choice",q:"Trauben aus einer kühlen Region ergeben meist Weine mit ...",opts:["mehr Säure und weniger Alkohol","weniger Säure und viel Alkohol","mehr Tannin und mehr Süße"],a:0,why:"Kühle Nächte und weniger Sonne halten die Säure hoch. Weniger Zucker in den Trauben heißt weniger Alkohol im Wein."},
+ {t:"match",q:"Ordne das Klima dem Stil zu.",pairs:[["Kühl","frisch, säurebetont, leichter"],["Gemäßigt","ausgewogen, mittlere Fülle"],["Warm bis heiß","reif, fruchtig, kräftig"]],why:"Das sind Tendenzen. Hang, Boden und Winzer verschieben den Stil."},
+ {t:"choice",tag:"Im Laden",q:"Du magst frische, leichte Weine mit wenig Alkohol. Wohin schaust du?",opts:["Mosel oder Champagne","Südaustralien","Zentralspanien"],a:0,why:"Kühle Regionen liefern säurebetonte, oft leichtere Weine."}
+ ]},
+{id:"w4",ch:"c4",title:"Hang, Boden, Ort",sub:"Was Terroir wirklich meint",
+ flex:"Das Wort Terroir gibt es so nur im Französischen. Es meint den Ort samt Boden, Klima und Tradition.",
+ cards:[
+ {t:"info",kicker:"Begriff",title:"Terroir",body:"<p><b>Terroir</b> ist das Zusammenspiel aus Boden, Hanglage, Klima und der Arbeit des Winzers.</p><p>Dieselbe Rebsorte kann in zwei Lagen ganz anders schmecken.</p>"},
+ {t:"hotspot",map:"slope",regions:SLOPE,ans:"suedhang",q:"Welche Lage bekommt in einem kühlen Tal die meiste Sonne?",hint:"Die Sonne steht mittags im Süden.",why:"Ein Hang zur Sonne fängt Strahlen steiler ein. Der Südhang wird wärmer, Reben reifen dort besser."},
+ {t:"choice",q:"Warum liegen viele Weinberge an Mosel und Rhein an Steilhängen am Fluss?",opts:["Sie fangen viel Sonne ein, und Steine und Fluss speichern Wärme","Der Boden dort ist besonders süß","Weil Maschinen dort besser fahren"],a:0,why:"In kühlen Gegenden zählt jedes bisschen Wärme. Schiefer speichert sie, der Fluss mildert Kälte."},
+ {t:"match",q:"Ordne den Boden der Wirkung zu.",pairs:[["Schiefer","speichert Wärme, würzige Rieslinge"],["Kalk","oft frisch und säurebetont"],["Kies","warm und gut durchlässig, typisch im Médoc"]],why:"Das sind Tendenzen. Der Boden wirkt zusammen mit Klima und Sorte."}
+ ]},
+{id:"w5",ch:"c5",title:"Frankreich auf der Karte",sub:"Wo welcher Stil herkommt",
+ flex:"In Bordeaux dominiert am linken Ufer (Médoc) Cabernet Sauvignon, am rechten Ufer (Pomerol, Saint-Émilion) Merlot.",
+ cards:[
+ {t:"hotspot",map:"france",regions:FR,ans:"champagne",q:"Tippe auf Champagne, die Heimat des Schaumweins.",hint:"Schematische Karte, die Lage ist nur ungefähr.",why:"Champagne liegt im Nordosten, wo es kühl ist. Das ergibt säurebetonte Grundweine für den Schaumwein."},
+ {t:"hotspot",map:"france",regions:FR,ans:"bordeaux",q:"Wo liegt Bordeaux?",why:"Bordeaux liegt im Südwesten am Atlantik. Hier gibt es vor allem Mischungen aus Cabernet Sauvignon und Merlot."},
+ {t:"hotspot",map:"france",regions:FR,ans:"burgund",q:"Wo liegt Burgund, Heimat von Pinot Noir und Chardonnay?",why:"Burgund liegt im Osten Frankreichs. Rote Burgunder sind fast immer Pinot Noir, weiße Chardonnay."},
+ {t:"hotspot",map:"france",regions:FR,ans:"loire",q:"Die Loire ist bekannt für Sauvignon Blanc, etwa Sancerre. Wo liegt sie?",why:"Die Loire fließt von der Mitte Frankreichs in den Atlantik. Entlang des Flusses gibt es viele Weinbaugebiete."},
+ {t:"match",q:"Ordne die Region ihrem Stil zu.",pairs:[["Champagne","Schaumwein"],["Burgund","Pinot Noir und Chardonnay"],["Bordeaux","Cabernet-Merlot-Mischungen"],["Loire","Sauvignon Blanc und Chenin Blanc"]],why:"Wer die Region kennt, ahnt oft die Sorte. Frankreich nennt meist den Ort aufs Etikett, nur das Elsass nennt die Sorte."}
+ ]},
+{id:"w6",ch:"c5",title:"Italien und Spanien",sub:"Chianti, Barolo, Rioja",
+ flex:"Bei Rioja verrät das Wort auf dem Etikett die Reifezeit: Je älter die Stufe, desto länger lag der Wein in Fass und Flasche.",
+ cards:[
+ {t:"match",q:"Ordne den Wein der Sorte zu.",pairs:[["Chianti","Sangiovese"],["Barolo","Nebbiolo"],["Rioja","Tempranillo"],["Prosecco","Glera"]],why:"Italien und Spanien nennen auf dem Etikett meist den Ort, nicht die Sorte."},
+ {t:"choice",q:"Was ist Prosecco?",opts:["Ein Schaumwein aus Norditalien, meist aus Glera","Ein Rotwein aus Spanien","Ein Süßwein aus Sizilien"],a:0,why:"Prosecco kommt meist aus dem Veneto und Friaul und besteht überwiegend aus Glera."},
+ {t:"order",q:"Sortiere die Rioja-Stufen nach Reifezeit, kurz zuerst.",items:["Joven","Crianza","Reserva","Gran Reserva"],why:"Je länger Fass- und Flaschenreife, desto höher die Stufe. Für Rotwein gilt mindestens: Crianza 2 Jahre, Reserva 3 Jahre, Gran Reserva 5 Jahre Reife insgesamt."},
+ {t:"choice",tag:"Im Laden",q:"Du willst einen gereiften Rioja. Welches Wort suchst du?",opts:["Reserva oder Gran Reserva","Joven","Dulce"],a:0,why:"Joven heißt jung und wird früh abgefüllt. Reserva und Gran Reserva haben lange gereift."}
+ ]},
+{id:"w7",ch:"c5",title:"Deutschland: Stufen und Regionen",sub:"Kabinett, Spätlese und Co.",
+ flex:"Für Eiswein werden die Trauben bei mindestens −7 °C gefroren gelesen. Das Wasser bleibt als Eis zurück, und es entsteht ein sehr süßer, konzentrierter Wein.",
+ cards:[
+ {t:"info",kicker:"System",title:"Reife der Trauben",body:"<p>Bei deutschen Prädikatsweinen entscheidet das <b>Mostgewicht</b>, also der Zuckergehalt der Trauben bei der Lese. Die Stufen heißen Kabinett, Spätlese, Auslese, Beerenauslese und Trockenbeerenauslese.</p><p>Das sagt etwas über die Reife der Trauben, nicht automatisch über die Süße im Glas.</p>"},
+ {t:"order",q:"Sortiere nach Mostgewicht, niedrig zuerst.",items:["Kabinett","Spätlese","Auslese","Beerenauslese"],why:"Jede Stufe verlangt reifere Trauben mit mehr Zucker."},
+ {t:"choice",tag:"Im Laden",q:"Auf dem Etikett steht „Spätlese trocken“. Was heißt das?",opts:["Reife Trauben, aber der Wein ist durchgegoren und trocken","Ein süßer Dessertwein","Ein besonders junger Wein"],a:0,why:"Spätlese beschreibt die Reife bei der Lese. Mit „trocken“ ist der Zucker fast ganz vergoren."},
+ {t:"match",q:"Ordne die Region dem Merkmal zu.",pairs:[["Mosel","steile Schieferhänge, Riesling"],["Baden","wärmste Region, viel Spätburgunder"],["Franken","Silvaner im Bocksbeutel"]],why:"Franken füllt viele Weine in den flachen, bauchigen Bocksbeutel."}
+ ]},
+{id:"w8",ch:"c6",title:"Das Etikett lesen",sub:"Wo steht was?",
+ flex:"Wer eine Rebsorte auf das Etikett schreibt, muss laut EU-Recht mindestens 85 % davon im Wein haben.",
+ cards:[
+ {t:"hotspot",map:"label",regions:LBL,ans:"year",q:"Tippe auf den Jahrgang.",why:"Der Jahrgang ist das Jahr der Lese, nicht der Abfüllung."},
+ {t:"hotspot",map:"label",regions:LBL,ans:"alc",q:"Wo steht der Alkoholgehalt?",why:"Alkoholgehalt, Füllmenge, Herkunft und Abfüller müssen in der EU auf dem Etikett stehen."},
+ {t:"hotspot",map:"label",regions:LBL,ans:"taste",q:"Welche Zeile sagt, ob der Wein trocken oder süß ist?",why:"Die Geschmacksangabe steht meist in Worten wie trocken, halbtrocken oder lieblich."},
+ {t:"hotspot",map:"label",regions:LBL,ans:"quality",q:"Welche Zeile nennt die Reife der Trauben, das Prädikat?",why:"Das Prädikat, zum Beispiel Kabinett oder Spätlese, zeigt die Reife der Trauben bei der Lese, nicht die Süße."},
+ {t:"choice",tag:"Im Laden",q:"Ein Wein trägt den Jahrgang 2021. Was bedeutet das?",opts:["Die Trauben wurden 2021 geerntet","Er wurde 2021 abgefüllt","Er ist 2021 abgelaufen"],a:0,why:"Der Jahrgang nennt das Erntejahr. Abgefüllt wurde er meist später."}
+ ]},
+{id:"w9",ch:"c6",title:"Etiketten-Detektiv",sub:"Orte verraten Sorten",
+ flex:"Faustregel: Die Alte Welt nennt meist den Ort, die Neue Welt die Sorte. Das Elsass, Deutschland und Österreich nennen auch in der Alten Welt die Sorte.",
+ cards:[
+ {t:"match",q:"Ordne den Ort der Rebsorte zu.",pairs:[["Chablis","Chardonnay"],["Sancerre","Sauvignon Blanc"],["Chianti","Sangiovese"],["Rioja","Tempranillo"]],why:"Wer Orte und Sorten kennt, entschlüsselt viele Etiketten."},
+ {t:"choice",tag:"Im Laden",q:"Aus Chile steht „Merlot“ groß auf dem Etikett. Was ist wahrscheinlich?",opts:["Die Sorte steht vorne: Neue-Welt-Stil","Er kommt aus Bordeaux","Es ist ein Weißwein"],a:0,why:"In Chile, Argentinien, den USA und Australien steht meist die Sorte groß auf dem Etikett."},
+ {t:"choice",q:"Auf einem Champagner steht „Blanc de Blancs“. Welche Traube steckt fast immer drin?",opts:["Chardonnay","Pinot Noir","Riesling"],a:0,why:"Blanc de Blancs heißt „Weiß aus Weißen“: nur weiße Trauben, bei Champagner Chardonnay."},
+ {t:"choice",q:"Auf dem Etikett steht „Bourgogne Rouge“. Welche Sorte steckt meist drin?",opts:["Pinot Noir","Cabernet Sauvignon","Syrah"],a:0,why:"Roter Burgunder ist fast immer Pinot Noir."}
+ ]},
+{id:"w10",ch:"c7",title:"Aromen entdecken",sub:"Was steckt im Glas?",
+ flex:"Ein Hauch von Petrol in gereiftem Riesling gilt als typisch und nicht als Fehler.",
+ cards:[
+ {t:"info",kicker:"Grundlagen",title:"Woher kommen Aromen?",body:"<p>Weinaromen haben drei Quellen: die <b>Traube</b> (Frucht, Blumen, Kräuter), die <b>Gärung</b> (zum Beispiel Brot oder Butter) und die <b>Reife im Fass</b> (Röstnoten, Gewürz).</p>"},
+ {t:"bucket",q:"Sortiere die Aromen.",buckets:["Frucht","Blume und Kraut","Gewürz","Fass und Holz"],items:[["Zitrone",0],["Kirsche",0],["Veilchen",1],["frisch gemähtes Gras",1],["schwarzer Pfeffer",2],["Gewürznelke",2],["Röstnoten",3],["Vanille",3]],why:"Mit der Zeit erkennst du Aromen wieder, auch ohne Namen auswendig zu lernen."},
+ {t:"choice",q:"Ein Rotwein riecht nach Röstnoten und Vanille. Woher kommt das wahrscheinlich?",opts:["Vom Reifen im Fass, besonders aus amerikanischer Eiche","Von der Hefe","Vom Zucker der Trauben"],a:0,why:"Holz gibt Röst- und Vanillenoten ab. Amerikanische Eiche liefert oft zusätzlich Kokosnoten."},
+ {t:"choice",q:"Welche Sorte duftet typisch nach frisch geschnittenem Gras und Stachelbeere?",opts:["Sauvignon Blanc","Merlot","Chardonnay"],a:0,why:"Grüne, frische Noten sind das Markenzeichen von Sauvignon Blanc."}
+ ]},
+{id:"w11",ch:"c7",title:"Was passt zusammen?",sub:"Essen und Wein",
+ flex:"Gewicht, Säure und Süße zählen mehr als die Farbregel.",
+ cards:[
+ {t:"info",kicker:"Regeln",title:"Drei Faustregeln",body:"<p><b>1. Gewicht:</b> leichtes Essen zu leichtem Wein, kräftiges zu kräftigem.</p><p><b>2. Säure:</b> Der Wein sollte mindestens so viel Säure haben wie das Essen.</p><p><b>3. Süße:</b> Der Wein sollte mindestens so süß sein wie das Essen.</p>"},
+ {t:"match",q:"Ordne das Essen dem Wein zu.",pairs:[["Austern","Sauvignon Blanc oder Chablis"],["Steak","Cabernet Sauvignon"],["Pizza","Chianti (Sangiovese)"],["Scharfes Curry","Riesling mit etwas Süße"]],why:"Wein und Essen sollten sich im Gewicht entsprechen. Etwas Süße lindert Schärfe."},
+ {t:"choice",tag:"Im Restaurant",q:"Zum Schokoladen-Dessert bestellst du einen Wein. Was ist die Faustregel?",opts:["Er sollte mindestens so süß sein wie das Dessert","Ein trockener Rotwein ist immer richtig","Er sollte möglichst sauer sein"],a:0,why:"Ist das Essen süßer als der Wein, wirkt der Wein dünn und sauer."},
+ {t:"choice",q:"Lachs mit Pinot Noir kann passen, obwohl „Fisch gleich Weißwein“ gilt. Warum?",opts:["Pinot Noir ist leicht und tanninarm und erdrückt den Lachs nicht","Rotwein passt immer zu Fisch","Lachs ist eigentlich Fleisch"],a:0,why:"Gewicht und Tannin zählen mehr als die Farbe. Ein leichter, tanninarmer Rotwein harmoniert mit fettem Fisch."}
+ ]},
+{id:"w12",ch:"c7",title:"Baue den Wein",sub:"Mit Reglern zum Stil",
+ flex:"Wer Wein beschreiben kann, findet ihn auch im Regal: Säure, Körper, Tannin und Süße reichen für den Anfang.",
+ cards:[
+ {t:"dials",q:"Trockener Riesling",intro:"Stelle die Regler so ein, dass sie zum Wein passen. Eine Abweichung von 1 ist erlaubt.",dials:[{label:"Säure",t:5},{label:"Körper",t:2},{label:"Süße",t:1}],why:"Riesling ist säurebetont und leicht, trocken ausgebaut hat er wenig Süße."},
+ {t:"dials",q:"Cabernet Sauvignon",dials:[{label:"Säure",t:4},{label:"Körper",t:5},{label:"Tannin",t:5}],why:"Dicke Schale und viel Zeit auf der Schale geben Körper und viel Tannin."},
+ {t:"dials",q:"Chardonnay aus dem Holzfass",dials:[{label:"Säure",t:3},{label:"Körper",t:4},{label:"Süße",t:1}],why:"Holz und Hefe geben Fülle. Die Säure bleibt mittel, der Wein meist trocken."},
+ {t:"dials",q:"Pinot Noir",dials:[{label:"Säure",t:4},{label:"Körper",t:2},{label:"Tannin",t:2}],why:"Dünne Schale heißt: heller, leichter, wenig Tannin."}
+ ]}
+];
+W_CHAPTERS.forEach(c=>c.dom="wine");W_LESSONS.forEach(l=>l.dom="wine");
+CHAPTERS.push(...W_CHAPTERS);LESSONS.push(...W_LESSONS);
+/* ---------- Spirituosen, Erweiterung ---------- */
+const SP2_CHAPTERS=[
+ {id:"s3",title:"Weitere Klassiker",sub:"Rum, Gin, Cognac, Tequila und Wodka."},
+ {id:"s4",title:"An der Bar",sub:"Liköre, Bitter und die Grundlagen guter Cocktails."}
+];
+const SP2_LESSONS=[
+{id:"s12",ch:"s3",title:"Rum",sub:"Zuckerrohr, Melasse und Stile",
+ flex:"Rhum agricole aus Martinique hat mit der AOC Martinique eine eigene geschützte Herkunftsbezeichnung.",
+ cards:[
+ {t:"info",kicker:"Rohstoff",title:"Aus Zuckerrohr",body:"<p>Rum wird aus <b>Zuckerrohr</b> gemacht. Die meisten Rums nutzen <b>Melasse</b>, den dunklen Sirup, der bei der Zuckerherstellung übrig bleibt.</p><p>Rhum agricole entsteht dagegen aus frischem <b>Zuckerrohrsaft</b> und schmeckt oft grasiger.</p>"},
+ {t:"choice",q:"Woraus wird die Mehrzahl der Rums hergestellt?",opts:["Melasse aus der Zuckerherstellung","Reinem Rohrzucker","Agavensaft"],a:0,why:"Melasse ist günstig und gärt gut. Rhum agricole aus frischem Saft ist eher die Ausnahme."},
+ {t:"match",q:"Ordne den Stil dem Merkmal zu.",pairs:[["Kuba und Puerto Rico","leicht und fein, oft aus der Kolonne"],["Jamaika","kräftig, fruchtig, ester-reich, oft Pot Still"],["Martinique (Agricole)","aus Zuckerrohrsaft, grasig"]],why:"Die Herkunft prägt den Stil stark: leichte Rums für Cocktails, kräftige für Genießer."},
+ {t:"choice",tag:"Im Laden",q:"Ein Rum ist sehr dunkel. Heißt das, dass er besonders alt ist?",opts:["Ja, Farbe kommt nur vom Alter","Nein, oft wird mit Zuckercouleur nachgefärbt","Nur wenn er aus Jamaika stammt"],a:1,why:"Viele Rums werden mit Zuckercouleur gefärbt. Eine Altersangabe hilft mehr als die Farbe, wobei die Regeln dazu je nach Land verschieden sind."},
+ {t:"choice",q:"Rum reift in tropischem Klima oft schneller als Whisky in Schottland. Warum?",opts:["Es ist wärmer, das Holz arbeitet stärker und mehr verdunstet","Rum hat von Natur aus mehr Zucker","Die Fässer sind dort größer"],a:0,why:"Wärme beschleunigt die Reifung, aber auch den Engelsanteil, der in den Tropen deutlich höher ist."}
+ ]},
+{id:"s13",ch:"s3",title:"Gin",sub:"Wacholder und Botanicals",
+ flex:"London Dry heißt nicht, dass der Gin aus London kommt. Der Name beschreibt die Art der Herstellung, und er darf überall entstehen.",
+ cards:[
+ {t:"info",kicker:"Grundlagen",title:"Wacholder muss vorn stehen",body:"<p>Gin beginnt mit neutralem Alkohol. Dazu kommen <b>Botanicals</b> wie Koriander, Angelikawurzel und Zitrusschalen.</p><p>Nach EU-Recht muss der <b>Wacholder</b> der vorherrschende Geschmack sein, bei mindestens 37,5 Vol.-%.</p>"},
+ {t:"choice",q:"Welcher Geschmack muss bei Gin vorherrschen?",opts:["Wacholder","Koriander","Zitrone"],a:0,why:"Ohne dominanten Wacholder darf ein Getränk nicht Gin heißen."},
+ {t:"match",q:"Ordne den Stil dem Merkmal zu.",pairs:[["London Dry","nach der Destillation wird nichts Süßendes zugesetzt"],["Old Tom","leicht gesüßt"],["Genever","Vorläufer des Gins, aus Malzwein, Niederlande und Belgien"]],why:"Genever ist der Ahne des Gins. London Dry ist der heute verbreitetste trockene Stil."},
+ {t:"choice",tag:"An der Bar",q:"Im Gin Tonic schmeckt es leicht bitter. Woher kommt das?",opts:["Aus dem Chinin im Tonic Water","Aus dem Wacholder","Aus dem Eis"],a:0,why:"Tonic Water enthält Chinin, das bitter schmeckt. Gin bringt dazu die Botanicals."}
+ ]},
+{id:"s14",ch:"s3",title:"Cognac und Brandy",sub:"Traubenbrand aus Frankreich",
+ flex:"XO braucht seit 2018 mindestens 10 Jahre Reife im Fass. Vorher waren es 6.",
+ cards:[
+ {t:"info",kicker:"Grundlagen",title:"Brand aus Weißwein",body:"<p><b>Cognac</b> wird aus Weißwein hergestellt, überwiegend aus Ugni Blanc. Er wird in der Charente zweimal in kupfernen Brennblasen gebrannt und reift in Eichenfässern.</p><p><b>Brandy</b> ist ein Brand aus Wein, im weiteren Sinn auch aus Obst, etwa Calvados.</p>"},
+ {t:"order",q:"Sortiere die Cognac-Stufen nach Mindestreife, kurz zuerst.",items:["VS","VSOP","XO"],why:"VS reift mindestens 2 Jahre, VSOP mindestens 4 Jahre, XO mindestens 10 Jahre."},
+ {t:"match",q:"Ordne den Brand der Besonderheit zu.",pairs:[["Cognac","zweimal in der Brennblase gebrannt"],["Armagnac","aus der Gascogne, oft nur einmal gebrannt"],["Calvados","Brand aus Äpfeln und Birnen, Normandie"],["Grappa","Tresterbrand aus Italien"]],why:"Trester sind die Reste vom Keltern: Schalen, Kerne und Stiele."},
+ {t:"choice",tag:"Im Laden",q:"Du willst einen Cognac zum Mixen, nicht zum Pur-Genießen. Welche Stufe passt?",opts:["VS","XO","Alles gleich"],a:0,why:"Junge Cognacs sind günstiger und halten sich in Cocktails gut. Alte XO sind eher zum Genießen."}
+ ]},
+{id:"s15",ch:"s3",title:"Tequila und Mezcal",sub:"Agave und Rauch",
+ flex:"Agaven sind keine Kakteen. Sie gehören zu den Spargelgewächsen.",
+ cards:[
+ {t:"info",kicker:"Grundlagen",title:"Brand aus Agave",body:"<p><b>Tequila</b> besteht aus blauer Weber-Agave, vor allem aus Jalisco. Es gibt Tequila aus 100 % Agave oder als „Mixto“: Mindestens 51 % der Zucker stammen aus Agave, der Rest aus anderen Quellen.</p><p><b>Mezcal</b> darf aus vielen Agavenarten stammen, meist aus Oaxaca. Die Agavenherzen werden traditionell in Erdgruben gebacken, daher schmeckt er oft rauchig.</p>"},
+ {t:"order",q:"Sortiere Tequila nach Reifezeit, kurz zuerst.",items:["Blanco","Reposado","Añejo","Extra Añejo"],why:"Blanco ist ungereift oder höchstens 2 Monate gelagert, Reposado reift 2 bis 12 Monate, Añejo 1 bis 3 Jahre, Extra Añejo über 3 Jahre."},
+ {t:"choice",tag:"Im Laden",q:"Du willst einen Tequila ohne Fremdzucker. Worauf achtest du?",opts:["„100 % Agave“ auf dem Etikett","Das Wort „Gold“","Eine Flasche mit Kaktus-Bild"],a:0,why:"Nur „100 % Agave“ garantiert, dass allein Agave vergoren wurde. Mixto darf auch Zucker aus anderen Quellen enthalten."},
+ {t:"choice",tag:"An der Bar",q:"Du magst Rauch im Glas, auch bei Spirituosen aus Agave. Was bestellst du?",opts:["Mezcal","Blanco-Tequila","Reposado-Tequila"],a:0,why:"Mezcal wird mit Rauch aus der Erdgrube hergestellt und schmeckt oft rauchig."}
+ ]},
+{id:"s16",ch:"s3",title:"Wodka",sub:"Neutral und doch nicht egal",
+ flex:"Wodka darf aus fast jedem vergärbaren Rohstoff entstehen, etwa aus Getreide, Kartoffeln oder Trauben.",
+ cards:[
+ {t:"info",kicker:"Grundlagen",title:"So neutral wie möglich",body:"<p>Wodka soll möglichst wenig Eigengeschmack haben. Er wird in Kolonnen mehrfach destilliert, oft zusätzlich gefiltert und dann mit Wasser auf Trinkstärke gebracht.</p><p>Der Rohstoff ist frei: Getreide, Kartoffeln, Trauben oder Mais.</p>"},
+ {t:"choice",q:"Wie viel Eigengeschmack soll Wodka haben?",opts:["Möglichst wenig","Viel Wacholder","Viel Fassaroma"],a:0,why:"Wodka ist die neutralste Spirituose. Gin hat Wacholder, Whisky Fass und Getreide."},
+ {t:"choice",tag:"An der Bar",q:"Warum eignet sich Wodka gut für Cocktails wie den Moscow Mule?",opts:["Er lässt die anderen Zutaten wirken","Er ist besonders süß","Er hat viel Rauch"],a:0,why:"Weil er neutral ist, treten Ginger Beer und Limette hervor."},
+ {t:"choice",q:"Welcher Rohstoff kann für Wodka dienen?",opts:["Getreide, Kartoffeln oder Trauben","Nur Kartoffeln","Nur Agave"],a:0,why:"Die Tradition nennt Roggen und Kartoffel, aber erlaubt sind viele Rohstoffe."}
+ ]},
+{id:"s17",ch:"s4",title:"Liköre, Bitter und Wermut",sub:"Zutaten für Aperitif und Cocktail",
+ flex:"Wermut ist keine Spirituose, sondern aromatisierter Wein mit zugesetztem Alkohol.",
+ cards:[
+ {t:"info",kicker:"Grundlagen",title:"Süß, bitter oder beides",body:"<p><b>Likör</b> ist eine aromatisierte Spirituose mit viel Zucker, in der EU in der Regel mindestens 100 g/l.</p><p><b>Bitter</b> sind Kräuterauszüge, die bitter und aromatisch schmecken.</p><p><b>Wermut</b> ist aromatisierter Wein mit zugesetztem Alkohol.</p>"},
+ {t:"match",q:"Ordne das Produkt dem Merkmal zu.",pairs:[["Triple Sec","Orangenlikör"],["Wermut","aromatisierter, aufgespriteter Wein"],["Bitter-Aperitif","rot oder orange, bitter-süß"],["Amaretto","Likör mit Mandel- und Aprikosenkern-Aroma"]],why:"Liköre geben Cocktails Süße und Aroma, Bitter geben Tiefe."},
+ {t:"choice",q:"Wie viel Zucker muss Likör in der EU mindestens enthalten?",opts:["100 g pro Liter","10 g pro Liter","1 g pro Liter"],a:0,why:"Das unterscheidet Liköre von Bränden, die kaum Zucker enthalten. Für einzelne Sorten wie Kirschlikör gelten niedrigere Grenzen."},
+ {t:"choice",tag:"An der Bar",q:"Der Negroni besteht aus gleichen Teilen von ...",opts:["Gin, Bitter und rotem Wermut","Rum, Limette und Zucker","Whisky, Bitter und Wasser"],a:0,why:"Gleiche Teile Gin, Campari-artiger Bitter und süßer Wermut ergeben einen Klassiker."}
+ ]},
+{id:"s18",ch:"s4",title:"Cocktails im Gleichgewicht",sub:"Sauer, süß, stark",
+ flex:"Der Daiquiri hat nur drei Zutaten. Wenn eine Bar ihn gut macht, versteht sie Balance.",
+ cards:[
+ {t:"explore",kind:"sour",q:"Ein Sour aus 6 cl Rum und 3 cl Limettensaft.",prompt:"Wie viel Zuckersirup macht ihn ausgewogen? Zieh auf 3 cl oder mehr."},
+ {t:"match",q:"Ordne den Klassiker der Basis zu.",pairs:[["Daiquiri","Rum, Limette, Zucker"],["Old Fashioned","Whisky, Zucker, Bitters"],["Negroni","Gin, Bitter, Wermut"],["Margarita","Tequila, Orangenlikör, Limette"]],why:"Die meisten Klassiker bestehen aus drei bis vier Zutaten. Wer die Bausteine kennt, erkennt das Muster."},
+ {t:"choice",tag:"An der Bar",q:"Welche Drinks werden gerührt, nicht geschüttelt?",opts:["Rein alkoholische wie Manhattan oder Negroni","Alle mit Saft oder Eiweiß","Alle mit Soda"],a:0,why:"Drinks mit Saft oder Eiweiß werden geschüttelt, um zu mischen. Klare, alkoholische Drinks werden gerührt, damit sie klar und seidig bleiben."},
+ {t:"lab",kind:"pour"},
+ {t:"choice",q:"Wozu dient das Eis im Shaker oder Rührglas?",opts:["Es kühlt und verdünnt den Drink in die richtige Balance","Es macht ihn süßer","Es erhöht den Alkohol"],a:0,why:"Das Schmelzwasser gehört zur Rezeptur. Ohne Verdünnung wirkt ein Drink scharf und unrund."}
+ ]}
+];
+SP2_LESSONS.push({id:"s19",ch:"s4",title:"Labor: Hand anlegen",sub:"Riechen, schätzen und selbst brennen",
+ flex:"Gute Spirituosen entstehen aus vielen Entscheidungen: Rohstoff, Brennblase oder Kolonne, Fass und Geduld.",
+ cards:[{t:"lab",kind:"nose"},{t:"lab",kind:"guess"},{t:"lab",kind:"build"}]});
+SP2_CHAPTERS.forEach(c=>c.dom="spirits");SP2_LESSONS.forEach(l=>l.dom="spirits");
+CHAPTERS.push(...SP2_CHAPTERS);LESSONS.push(...SP2_LESSONS);
+
+const CH_ORDER=["c1","c2","c4","c5","c6","c3","c7","s1","s2","s3","s4"];
+CHAPTERS.sort((a,b)=>CH_ORDER.indexOf(a.id)-CH_ORDER.indexOf(b.id));
+LESSONS.sort((a,b)=>CH_ORDER.indexOf(a.ch)-CH_ORDER.indexOf(b.ch));
+
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const fmt=n=>n.toFixed(1).replace(".",",");
+const stars=n=>"★".repeat(n)+"☆".repeat(3-n);
+/* ============ 1. Brennmeister-Schnitt (Timing) ============ */
+function mountCut(ctx){
+ const {stage,foot}=ctx;
+ const ZONES=[[0,.12,"Stechend, wie Nagellackentferner."],[.12,.28,"Die Schärfe lässt nach, erste Frucht kommt."],[.28,.6,"Sauber, süß und fruchtig."],[.6,.76,"Die Frucht lässt nach, es wird ölig."],[.76,2,"Nasser Karton, wässrig und ölig."]];
+ const IDEAL=[.2,.68],abv=x=>Math.round(82-62*Math.pow(x,1.4));
+ let slow=false,raf=0,t0=0,t=0,run=false,cuts=[];
+ stage.innerHTML=`<span class="tag">Timing</span><h2 class="q">Fange nur das Herz auf.</h2>
+ <p class="prose">Beim Brennen tropft das Destillat in Gläser. Nicht alles davon ist gut. Du bist der Brennmeister und wechselst zweimal das Glas:</p>
+ <ol class="steps"><li><b>Vorlauf:</b> Am Anfang riecht es stechend nach Nagellack. Das ist Abfall. Warte.</li><li><b>Herz:</b> Sobald es sauber und fruchtig riecht, drücke den Knopf. Ab jetzt fängst du das gute Destillat auf.</li><li><b>Nachlauf:</b> Wird es muffig und wässrig, drücke nochmal. Der Rest ist wieder Abfall.</li></ol>
+ <svg class="graph" viewBox="0 0 300 110" role="img" aria-label="Alkoholgehalt des Destillats über die Zeit"><path id="cp" d="" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/><g id="cl"></g><circle id="cd" cx="0" cy="-10" r="5" fill="var(--accent)"/></svg>
+ <div class="readout" id="crd"><b id="cabv">Bereit</b><span id="csm">Das riechst du gerade: noch nichts. Starte den Brand.</span></div>
+ <div class="jars">${["Vorlauf","Herz","Nachlauf"].map((n,i)=>`<div class="jar" id="j${i}"><span>${n}</span><i style="--c:${["#C9D6C0","#D9A441","#9A9188"][i]}"></i></div>`).join("")}</div>`;
+ foot.innerHTML=`<button class="btn" id="cb">Brennen starten</button><button class="skip" id="cs">Langsamer Ablauf: aus</button>`;
+ const $=id=>document.getElementById(id),btn=$("cb");
+ const X0=t=>t*300,Y0=a=>105-a*1.1;
+ function paint(){
+  let d="";for(let x=0;x<=t+.0001;x+=.02)d+=(d?"L":"M")+X0(x).toFixed(1)+" "+Y0(abv(x)).toFixed(1);
+  $("cp").setAttribute("d",d||"M0 0");$("cd").setAttribute("cx",X0(t));$("cd").setAttribute("cy",Y0(abv(t)));
+  $("cl").innerHTML=cuts.map(c=>`<line x1="${X0(c)}" x2="${X0(c)}" y1="4" y2="106" stroke="var(--ink)" stroke-width="2" stroke-dasharray="4 3"/>`).join("");
+  $("cabv").textContent=run||cuts.length?`${abv(t)} % Alkohol im Strom`:"Bereit";
+  if(run){const zi=ZONES.findIndex(z=>t>=z[0]&&t<z[1]);$("csm").textContent="Das riechst du: "+ZONES[zi][2];$("crd").style.background=["var(--bad-soft)","var(--accent-soft)","var(--good-soft)","var(--accent-soft)","var(--line)"][zi]}
+  const b=[0,...cuts],idx=cuts.length;
+  for(let i=0;i<3;i++){const j=$("j"+i);if(!j)continue;const end=i<idx?b[i+1]:(i===idx&&run?t:b[i]);const len=i<=idx?Math.max(0,end-b[i]):0;j.firstElementChild.nextElementSibling.style.height=Math.min(100,len*140)+"%";j.classList.toggle("act",run&&i===idx)}
+  btn.textContent=!run&&!cuts.length?"Brennen starten":cuts.length===0?"Jetzt: Herz auffangen":"Jetzt: Nachlauf abtrennen";
+ }
+ function tick(now){
+  t=Math.min(1,(now-t0)/(slow?24000:14000));paint();
+  if(t>=1){while(cuts.length<2)cuts.push(1);return finish()}
+  raf=requestAnimationFrame(tick);
+ }
+ function finish(){
+  run=false;cancelAnimationFrame(raf);paint();
+  const e=cuts.map((c,i)=>c-IDEAL[i]),g=e.map(v=>Math.abs(v)<=.06?3:Math.abs(v)<=.12?2:Math.abs(v)<=.2?1:0),st=Math.min(...g),ok=st>=2;
+  const m1=g[0]===3?"Der erste Schnitt saß.":e[0]<0?"Dein Herz begann zu früh: Es ist noch scharfer Vorlauf drin, mit Stoffen, die niemand im Glas haben will.":"Du hast zu spät mit dem Herz begonnen: Es schmeckt sauber, aber gutes Destillat landete im Vorlauf.";
+  const m2=g[1]===3?"Der zweite Schnitt saß.":e[1]>0?"Du hast zu spät geschnitten: Nachlauf im Herz macht den Brand muffig und ölig.":"Du hast das Herz zu früh beendet: Der Geschmack bleibt rein, aber du verschenkst Ausbeute.";
+  const mine=`<div class="cutbar"><i class="ideal" style="left:${IDEAL[0]*100}%;width:${(IDEAL[1]-IDEAL[0])*100}%"></i><i class="mine" style="left:${cuts[0]*100}%;width:${Math.max(0,cuts[1]-cuts[0])*100}%"></i></div><div class="legend">Grün umrandet: das ideale Herz. Rot gefüllt: dein Herz.</div>`;
+  ctx.sheet({ok,stars:st,title:ok?"Sauberes Herz":"Das Herz ist nicht sauber",text:`${m1} ${m2} In der Praxis entscheidet der Brennmeister nach Geruch, Geschmack und Alkoholgehalt. Vor- und Nachlauf werden oft beim nächsten Brand erneut destilliert.`,extra:mine});
+ }
+ btn.onclick=()=>{
+  if(!run&&!cuts.length){run=true;t0=performance.now();raf=requestAnimationFrame(tick);paint();btn.focus();return}
+  if(!run)return;cuts.push(t);if(cuts.length>=2)finish();else paint();
+ };
+ $("cs").onclick=e=>{if(run||cuts.length)return;slow=!slow;e.target.textContent="Langsamer Ablauf: "+(slow?"an":"aus")};
+ paint();btn.focus();
+ return()=>cancelAnimationFrame(raf);
+}
+
+/* ============ 2. Nasen-Detektiv (Ausschlussverfahren) ============ */
+const SPIRITS=[
+ {n:"Islay Single Malt",r:"aus Gerste",c:["rauch"],o:["holz","getreide"]},
+ {n:"Bourbon",r:"aus Mais",c:["getreide"],o:["holz","karamell","pfeffrig"]},
+ {n:"Dunkler Rum",r:"aus Zuckerrohr",c:["karamell"],o:["holz"]},
+ {n:"Cognac",r:"aus Trauben",c:["frucht"],o:["holz","karamell"]},
+ {n:"Gin",r:"neutraler Alkohol",c:["wacholder"],o:["zitrus","pfeffrig"]},
+ {n:"Tequila Blanco",r:"aus Agave",c:["pfeffrig"],o:["zitrus","frucht"]}
+];
+const glassOf=sp=>sp.c.concat(sp.o.filter(()=>Math.random()<.5));
+const VIALS=[["rauch","Rauch","#6B6F78"],["wacholder","Wacholder","#4E7B66"],["holz","Vanille und Holz","#C28A3F"],["karamell","Karamell","#A5611F"],["pfeffrig","Grün und pfeffrig","#7DA64A"],["frucht","Reife Frucht","#8A3A5A"],["zitrus","Zitrus","#E3C73A"],["getreide","Getreide und Brot","#D8B87A"]];
+function mountNose(ctx){
+ const {stage,foot}=ctx;
+ const order=shuffle(SPIRITS),MAX=3,BK="kenner-nose-best";
+ let round=0,lives=3,score=0,streak=0,tested={},crossed=[],sel=null,last="",inst=glassOf(order[0]);
+ const mys=()=>order[round],used=()=>Object.keys(tested).length;
+ const str=k=>mys().c.includes(k)?2:inst.includes(k)?1:0;
+ const nm=k=>VIALS.find(v=>v[0]===k)[1];
+ const hud=()=>`<div class="hud"><span>Gast ${round+1} von ${order.length}</span><span aria-label="${lives} Leben">${"●".repeat(lives)}${"○".repeat(Math.max(0,3-lives))}</span><span>${score} Punkte${streak>1?" · Serie ×"+streak:""}</span></div>`;
+ function draw(){
+  stage.innerHTML=`${hud()}<h2 class="q">Was steht im Glas?</h2><p class="prose">Ein Gast stellt dir ein Glas ohne Etikett hin. Du hast ${MAX} Nasenzüge. Das Glas riecht anders als der Durchschnitt, also kann ein Duft stark, schwach oder gar nicht da sein.</p>
+  <div class="sus">${SPIRITS.map(s=>`<div class="sc ${sel===s.n?"sel":""} ${crossed.includes(s.n)?"gone":""}"><button class="pick" data-s="${s.n}" aria-pressed="${sel===s.n}">${s.n}<small>${s.r}</small><span class="prof2">${s.c.map(k=>`<i>${nm(k)}</i>`).join("")}${s.o.map(k=>`<i class="opt">${nm(k)}</i>`).join("")}</span></button><button class="xx" data-x="${s.n}" aria-label="${s.n} ${crossed.includes(s.n)?"zurückholen":"streichen"}">${crossed.includes(s.n)?"↺":"×"}</button></div>`).join("")}</div>
+  <p class="hint2">Durchgezogen: riecht stark, wenn es dazugehört. Gestrichelt: riecht höchstens schwach. Das × streicht zur Übersicht, ein Tipp auf den Namen wählt deinen Tipp.</p>
+  <div class="msg" aria-live="polite">${last||"Noch kein Nasenzug."}</div>
+  <div class="vials">${VIALS.map(([k,l,c])=>{const t=tested[k],off=t!==undefined||used()>=MAX;return `<button class="vial ${t===2?"yes":t===1?"weak":t===0?"no":""}" data-v="${k}" ${off?"disabled":""} aria-label="Duft ${l}${t===undefined?"":t===2?": stark":t===1?": schwach":": nicht da"}"><svg viewBox="0 0 30 38" aria-hidden="true"><path d="M11 2h8v8l7 20a4 4 0 0 1-4 5H8a4 4 0 0 1-4-5l7-20z" fill="${t===0?"var(--line)":c}" stroke="var(--muted)" stroke-width="2" stroke-linejoin="round"/></svg>${l}<em>${t===undefined?"&nbsp;":t===2?"stark":t===1?"schwach":"nichts"}</em></button>`}).join("")}</div>
+  <p class="prose" style="margin-top:12px">Nasenzüge übrig: ${"●".repeat(MAX-used())}${"○".repeat(used())}</p>`;
+  foot.innerHTML=sel?`<button class="btn" id="g1">Tippen: ${sel} (×1)</button><button class="btn alt" id="g2">Alles auf eine Karte (×2, Fehler kostet 2 Leben)</button>`:`<button class="btn" disabled>Wähle deinen Tipp</button>`;
+  if(sel){document.getElementById("g1").onclick=()=>guess(false);document.getElementById("g2").onclick=()=>guess(true)}
+ }
+ function guess(bold){
+  const m=mys(),ok=sel===m.n,n=used(),base=n===0?120:100-20*(n-1);let gain=0;
+  if(ok){streak++;gain=(base+10*(streak-1))*(bold?2:1);score+=gain}else{streak=0;lives-=bold?2:1}
+  const real=inst.map(k=>nm(k)+(m.c.includes(k)?" (stark)":" (schwach)")).join(", ");
+  const msg=ok?`Richtig: ${m.n}! +${gain} Punkte${bold?" (Einsatz ×2)":""}${streak>1?", Serie ×"+streak:""}.`:`Nein, es war ${m.n} (${m.r}). Im Glas: ${real}. ${bold?"Zwei Leben weg.":"Ein Leben weg."}`;
+  const over=lives<=0||round>=order.length-1;
+  foot.innerHTML=`<div class="sheet ${ok?"ok":"no"}"><h3>${ok?"Treffer":"Daneben"}</h3><p>${msg}</p><button class="btn ${ok?"good":"bad"}" id="nx">${over?"Auswertung":"Nächster Gast"}</button></div>`;
+  const b=document.getElementById("nx");b.focus();
+  b.onclick=()=>{if(over)return end();round++;tested={};crossed=[];sel=null;last="";inst=glassOf(mys());draw()};
+ }
+ function end(){
+  let best=0;try{best=+localStorage.getItem(BK)||0;if(score>best)localStorage.setItem(BK,String(score))}catch(e){}
+  const rec=score>best,ok=lives>0&&score>=300,st=score>=550?3:score>=300?2:1;
+  ctx.sheet({ok,stars:ok?st:null,title:lives<=0?"Keine Leben mehr":ok?"Feine Nase":"Das war knapp daneben",text:`${score} Punkte, ${Math.max(0,lives)} von 3 Leben übrig.${rec&&score>0?" Neuer Bestwert!":best?" Dein Bestwert: "+best+".":""} Tipp: Zuerst nach dem Duft fragen, den nur wenige Spirituosen haben.`});
+ }
+ stage.onclick=e=>{
+  const v=e.target.closest("[data-v]"),pk=e.target.closest("[data-s]"),x=e.target.closest("[data-x]");
+  if(v&&tested[v.dataset.v]===undefined&&used()<MAX){const k=v.dataset.v,r=str(k);tested[k]=r;last=`${nm(k)}: ${r===2?"starker Duft.":r===1?"nur eine schwache Spur.":"nichts davon im Glas."}`;draw()}
+  else if(x){const n=x.dataset.x;crossed=crossed.includes(n)?crossed.filter(y=>y!==n):crossed.concat(n);if(sel===n)sel=null;draw()}
+  else if(pk){const n=pk.dataset.s;sel=sel===n?null:n;draw()}
+ };
+ draw();
+}
+
+/* ============ 3. Eingießen mit Wippe (Halten zum Gießen) ============ */
+function mountPour(ctx){
+ const {stage,foot}=ctx;
+ const nameOf=a=>{const t=a.w+a.z+a.s;if(t<.5)return"so gut wie nichts";const w=a.w/t,z=a.z/t,s=a.s/t;
+  if(w>=.8)return"einen fast puren Whisky";
+  if(z<.06&&s>=.06&&w>=.5)return"einen Whisky mit Sirup, die Richtung Old Fashioned (ohne Bitter)";
+  if(s<.06&&z>=.06&&w>=.5)return"Whisky mit Zitrone, scharf und sauer ohne Ausgleich";
+  if(w<.3)return z>s?"eine saure Zitronenlimo mit einem Hauch Whisky":"eine süße Limo mit einem Hauch Whisky";
+  if(z>s*1.6)return"einen zu sauren Whisky Sour";
+  if(s>z*1.6)return"einen zu süßen Whisky Sour";
+  return Math.abs(a.w-2*a.z)<=1&&Math.abs(a.z-a.s)<=.5?"einen Whisky Sour":"einen Sour mit leicht verschobener Balance"};
+ const ING=[["w","Whisky","#B9731F",4],["z","Zitronensaft","#E8E27A",2],["s","Zuckersirup","#F0DCB0",2]];
+ const CAP=10,RATE=1.8;
+ let amt={w:0,z:0,s:0},order=[],cur=null,raf=0,last=0;
+ const tot=()=>amt.w+amt.z+amt.s;
+ stage.innerHTML=`<span class="tag">Bar</span><h2 class="q">Mixe einen Whisky Sour.</h2>
+ <p class="prose">Rezept: 2 Teile Whisky, 1 Teil Zitronensaft, 1 Teil Zuckersirup. Bei 8 cl im Glas sind das 4 + 2 + 2 cl.</p>
+ <ol class="steps"><li>Halte eine Flasche gedrückt, dann läuft sie ins Glas. Loslassen stoppt.</li><li>Die gestrichelten Linien am Glas zeigen, wo jede Zutat enden soll.</li><li>Die Wippe zeigt, ob Säure und Süße im Gleichgewicht sind. Sie soll waagerecht stehen.</li></ol>
+ <div class="pourrow"><svg class="glass" viewBox="0 0 160 220" role="img" aria-label="Glas mit Füllstand"><defs><clipPath id="gc"><rect x="30" y="20" width="100" height="180" rx="8"/></clipPath></defs><g id="gl" clip-path="url(#gc)"></g><rect x="30" y="20" width="100" height="180" rx="8" fill="none" stroke="var(--muted)" stroke-width="3"/>${[[4,"Whisky"],[6,"Zitrone"],[8,"Sirup"]].map(([c,n])=>`<line x1="30" x2="130" y1="${200-c*18}" y2="${200-c*18}" stroke="var(--accent)" stroke-width="2" stroke-dasharray="5 4"/><text x="34" y="${196-c*18}" font-size="10" font-weight="700" fill="var(--accent)" font-family="Instrument Sans,sans-serif">${n} ${c} cl</text>`).join("")}${[2,4,6,8,10].map(c=>`<line x1="130" x2="${c%4===0?116:122}" y1="${200-c*18}" y2="${200-c*18}" stroke="var(--muted)" stroke-width="2"/><text x="150" y="${204-c*18}" font-size="11" fill="var(--muted)" text-anchor="middle" font-family="Instrument Sans,sans-serif">${c}</text>`).join("")}</svg>
+ <div class="pours">${ING.map(([k,l])=>`<button class="pour" data-k="${k}" aria-label="${l} eingießen: gedrückt halten, oder Leertaste halten"><span>${l}<br><small style="font-weight:400;color:var(--muted)">Ziel: ${ING.find(i=>i[0]===k)[3]} cl</small></span><b id="a${k}">0,0 cl</b></button>`).join("")}</div></div>
+ <div class="wippe" aria-hidden="true"><div class="beam" id="beam"><span>sauer</span><span>süß</span></div><div class="pivot"></div></div><div class="wl" id="wl">Wippe: Säure gegen Süße</div>`;
+ foot.innerHTML=`<button class="btn" id="go" disabled>Shaken!</button><button class="skip" id="clr">Glas ausleeren</button>`;
+ const $=id=>document.getElementById(id);
+ function paint(){
+  let y=200,h="";order.forEach(([k,a])=>{const hh=a*18,c=ING.find(i=>i[0]===k)[2];y-=hh;h+=`<rect x="30" y="${y}" width="100" height="${hh}" fill="${c}" stroke="rgba(0,0,0,.15)" stroke-width=".5"/>`});
+  $("gl").innerHTML=h;
+  ING.forEach(([k])=>{$("a"+k).textContent=fmt(amt[k])+" cl"});
+  const d=clamp((amt.s-amt.z)*10,-22,22);$("beam").style.transform=`rotate(${d}deg)`;
+  $("wl").textContent=amt.z+amt.s<.3?"Wippe: Säure gegen Süße":Math.abs(amt.s-amt.z)<.3?"Im Gleichgewicht":amt.s>amt.z?"Zu süß":"Zu sauer";
+  const g=$("go");if(g)g.disabled=tot()<.5;
+ }
+ function tick(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(cur&&tot()<CAP){const add=Math.min(RATE*dt,CAP-tot());amt[cur]+=add;const lo=order[order.length-1];if(lo&&lo[0]===cur)lo[1]+=add;else order.push([cur,add])}
+  paint();if(cur)raf=requestAnimationFrame(tick);
+ }
+ function start(k,el){if(cur)return;cur=k;el.classList.add("on");last=performance.now();raf=requestAnimationFrame(tick)}
+ function stop(){cur=null;cancelAnimationFrame(raf);stage.querySelectorAll(".pour.on").forEach(e=>e.classList.remove("on"));paint()}
+ stage.querySelectorAll(".pour").forEach(el=>{
+  el.addEventListener("pointerdown",e=>{e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch(_){}start(el.dataset.k,el)});
+  ["pointerup","pointercancel","lostpointercapture"].forEach(n=>el.addEventListener(n,stop));
+  el.addEventListener("keydown",e=>{if((e.key===" "||e.key==="Enter")&&!e.repeat){e.preventDefault();start(el.dataset.k,el)}});
+  el.addEventListener("keyup",e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();stop()}});
+  el.addEventListener("contextmenu",e=>e.preventDefault());
+ });
+ $("clr").onclick=()=>{amt={w:0,z:0,s:0};order=[];paint()};
+ $("go").onclick=()=>{
+  const d=ING.map(([k,l,c,t])=>({k,l,t,d:amt[k]-t})),worst=Math.max(...d.map(x=>Math.abs(x.d))),ok=worst<=.5,st=worst<=.25?3:worst<=.5?2:0;
+  const msg={w:["Zu viel Whisky: Der Drink wird scharf, die Balance geht verloren.","Zu wenig Whisky: Es bleibt eine süß-saure Limonade ohne Rückgrat."],z:["Zu viel Zitrone: spitz und sauer.","Zu wenig Zitrone: klebrig, die Frische fehlt."],s:["Zu viel Sirup: pappig süß.","Zu wenig Sirup: sauer und scharf."]};
+  const bad=d.filter(x=>Math.abs(x.d)>.5).map(x=>msg[x.k][x.d>0?0:1]);
+  ctx.sheet({ok,stars:ok?st:null,title:ok?"Im Gleichgewicht":"Aus der Balance",text:`Du hast gebaut: ${nameOf(amt)}. ${bad.join(" ")} Dein Glas: ${d.map(x=>x.l+" "+fmt(amt[x.k])+" cl").join(", ")}. Gefragt waren 4, 2 und 2 cl. Süße und Säure gleichen sich aus, der Whisky trägt. Viele Barkeeper nehmen etwas weniger Sirup (2 : 1 : 0,75), je nach Zitrone.`});
+ };
+ paint();
+ return stop;
+}
+
+/* ============ 4. Peilung (Schätzen auf der Skala) ============ */
+const PQ=[
+ {q:"Ab wie viel Vol.-% Alkohol stirbt die Hefe ungefähr?",min:5,max:30,ans:15,tol:2,u:"Vol.-%",why:"Bei etwa 15 Vol.-% ist für die meisten Hefen Schluss. Darum braucht jede Spirituose die Destillation."},
+ {q:"Bei wie viel Grad Celsius siedet reiner Alkohol?",min:50,max:110,ans:78,tol:5,u:"°C",why:"Ethanol siedet bei etwa 78 °C, Wasser bei 100 °C. Dieser Abstand macht die Destillation möglich."},
+ {q:"Wie viel Prozent des Fassinhalts verdunsten in Schottland pro Jahr?",min:0,max:10,ans:2,tol:1,u:"%",why:"Etwa 2 % pro Jahr, der Engelsanteil. Nach 20 Jahren fehlt rund ein Drittel."},
+ {q:"Wie viel Restzucker darf ein Sekt „Brut“ höchstens haben?",min:0,max:60,ans:12,tol:4,u:"g/l",why:"Brut heißt in der EU: unter 12 g/l. Das sind etwa 4 Würfelzucker pro Flasche."},
+ {q:"Wie viele Vol.-% muss Whisky in der EU mindestens haben?",min:20,max:70,ans:40,tol:3,u:"Vol.-%",why:"40 Vol.-% sind das Minimum. Hochprozentigere Abfüllungen gibt es bis weit über 60."}
+];
+function mountGuess(ctx){
+ const {stage,foot}=ctx;
+ const qs=shuffle(PQ);let i=0,pts=0,val=0,locked=false;
+ function show(){
+  const Q=qs[i];val=Math.round((Q.min+Q.max)/2);locked=false;
+  stage.innerHTML=`<span class="tag">Peilung ${i+1} von ${qs.length}</span><h2 class="q">${Q.q}</h2><p class="prose">Schiebe die Nadel auf deine Schätzung. Danach siehst du, wie nah du lagst.</p>
+  <div class="pscale" id="ps"><div class="line"></div><div class="pin" id="pin"></div></div>
+  <input class="range" id="rg" type="range" min="${Q.min}" max="${Q.max}" step="1" value="${val}" aria-label="${Q.q}">
+  <div class="readout" id="rd"><b id="rv">${val} ${Q.u}</b><span>Deine Schätzung.</span></div>`;
+  foot.innerHTML=`<button class="btn" id="lock">Peilen</button>`;
+  const pos=v=>((v-Q.min)/(Q.max-Q.min)*100)+"%",$=id=>document.getElementById(id);
+  const pin=$("pin");const place=()=>{pin.style.left=pos(val);pin.dataset.v=val+" "+Q.u;$("rv").textContent=val+" "+Q.u};place();
+  $("rg").oninput=e=>{if(locked)return;val=+e.target.value;place()};$("rg").focus({preventScroll:true});
+  $("lock").onclick=()=>{
+   if(locked){if(i<qs.length-1){i++;show()}else end();return}
+   locked=true;$("rg").disabled=true;
+   const d=Math.abs(val-Q.ans),p=d<=Q.tol?3:d<=Q.tol*2?2:d<=Q.tol*4?1:0;pts+=p;
+   const ps=$("ps");ps.insertAdjacentHTML("beforeend",`<div class="truth" style="left:${pos(Math.max(Q.min,Q.ans-Q.tol))};width:${(Math.min(Q.max,Q.ans+Q.tol)-Math.max(Q.min,Q.ans-Q.tol))/(Q.max-Q.min)*100}%"></div><div class="tpin" style="left:${pos(Q.ans)}" data-v="${Q.ans} ${Q.u}"></div>`+[Q.min,Q.max].map(v=>`<span class="tk" style="left:${pos(v)}">${v}</span>`).join(""));
+   $("rd").innerHTML=`<b>${p===3?"Volltreffer":p===2?"Nah dran":p===1?"Grob in der Richtung":"Weit daneben"} · ${d===0?"genau":"Abstand "+d+" "+Q.u}</b><span>${Q.why}</span>`;
+   $("lock").textContent=i<qs.length-1?"Weiter":"Auswertung";$("lock").classList.add(p>=2?"good":"bad");
+  };
+ }
+ function end(){const s=pts>=12?3:pts>=9?2:pts>=5?1:0,ok=pts>=9;ctx.sheet({ok,stars:s,title:ok?"Gutes Gespür":"Noch Luft nach oben",text:`${pts} von ${qs.length*3} Punkten. Zahlen wie diese musst du nicht auswendig kennen. Ein gutes Gefühl für Größenordnungen reicht, um Etiketten und Verkaufssprüche einzuordnen.`})}
+ show();
+}
+
+/* ============ 5. Destillerie-Baukasten (Zielvorgabe bauen) ============ */
+const RAW=[["gerste","Gerste (Malz)"],["mais","Mais"],["trauben","Trauben"],["zuckerrohr","Zuckerrohr"],["agave","Agave"]];
+const STILL=[["pot","Brennblase"],["kolonne","Kolonne"]];
+const FASS=[["kein","Kein Fass"],["gebraucht","Gebrauchtes Eichenfass"],["neu","Neues, ausgekohltes Eichenfass"]];
+const RECIPES=[
+ {n:"Single Malt Scotch",raw:["gerste"],still:["pot"],fass:["gebraucht","neu"],h:{raw:"Single Malt entsteht aus gemälzter Gerste.",still:"Single Malt wird in der Brennblase gebrannt, nicht in der Kolonne.",fass:"Whisky reift im Eichenfass, sonst darf er nicht Whisky heißen."},target:true},
+ {n:"Bourbon",raw:["mais"],still:["pot","kolonne"],fass:["neu"],h:{raw:"Bourbon besteht zu mindestens 51 % aus Mais.",still:"",fass:"Bourbon reift immer in neuen, innen ausgekohlten Eichenfässern."},target:true},
+ {n:"Cognac",raw:["trauben"],still:["pot"],fass:["gebraucht","neu"],h:{raw:"Cognac ist ein Traubenbrand.",still:"Cognac wird in kleinen Brennblasen gebrannt.",fass:"Cognac reift im Eichenfass."},target:true},
+ {n:"Weißer Rum",raw:["zuckerrohr"],still:["pot","kolonne"],fass:["kein"],h:{raw:"Rum kommt aus Zuckerrohr oder dessen Melasse.",still:"",fass:"Weißer Rum bleibt klar: kein oder kaum Holz."},target:true},
+ {n:"Tequila Blanco",raw:["agave"],still:["pot","kolonne"],fass:["kein"],h:{raw:"Tequila kommt aus der blauen Agave.",still:"",fass:"Blanco wird ungereift abgefüllt, also ohne Fass."},target:true},
+ {n:"Grain Whisky",raw:["mais"],still:["kolonne"],fass:["gebraucht"]},
+ {n:"Gereifter Rum",raw:["zuckerrohr"],still:["pot","kolonne"],fass:["gebraucht","neu"]},
+ {n:"Tequila Reposado",raw:["agave"],still:["pot","kolonne"],fass:["gebraucht","neu"]},
+ {n:"Brandy",raw:["trauben"],still:["kolonne"],fass:["gebraucht","neu"]}
+];
+const matches=(r,c)=>r.raw.includes(c[0])&&r.still.includes(c[1])&&r.fass.includes(c[2]);
+function mountBuild(ctx){
+ const {stage,foot}=ctx;
+ const T=rnd(RECIPES.filter(r=>r.target)),sets=[RAW,STILL,FASS],labels=["Rohstoff","Brennen","Reifen"],keys=["raw","still","fass"];
+ let ix=[0,0,0],res=null,tries=0;
+ const col=c=>c==="kein"?"#EEF2F4":c==="gebraucht"?"#E6C77A":"#B8742A";
+ function draw(){
+  stage.innerHTML=`<span class="tag">Baukasten</span><h2 class="q">Baue: ${T.n}</h2><p class="prose">Tippe auf eine Station, um sie umzustellen. Wenn die Kette passt, drücke Brennen und probiere.</p>
+  <div class="tiles">${sets.map((s,k)=>`<button class="tile ${res?res.ok[k]?"ok":"miss":""}" data-k="${k}" aria-label="${labels[k]}: ${s[ix[k]][1]}. Tippen zum Wechseln"><small>${labels[k]}</small><b>${s[ix[k]][1]}</b><span class="dots">${s.map((_,j)=>`<i class="${j===ix[k]?"on":""}"></i>`).join("")}</span></button>`).join("")}</div>
+  <div class="probe"><svg viewBox="0 0 64 60" aria-hidden="true"><path d="M10 6h44l-4 50H14z" fill="${res?col(FASS[ix[2]][0]):"var(--bg)"}" stroke="var(--muted)" stroke-width="3" stroke-linejoin="round"/></svg><div class="prose" style="margin:0">${res?`<b style="color:var(--ink)">Du hast gebaut: ${res.name}</b>`:"Noch nichts gebrannt."}</div></div>`;
+  foot.innerHTML=`<button class="btn" id="brew">Brennen</button>`;
+  document.getElementById("brew").onclick=brew;
+ }
+ function brew(){
+  tries++;const c=ix.map((v,k)=>sets[k][v][0]),ok=keys.map((k,j)=>T[k].includes(c[j])),all=ok.every(Boolean);
+  const made=RECIPES.find(r=>matches(r,c)),name=made?made.n:"etwas ohne klassischen Namen";
+  res={ok,name};draw();
+  if(all){ctx.sheet({ok:true,stars:tries===1?3:tries===2?2:1,title:"Gebrannt: "+T.n,text:`${T.h.raw} ${T.h.still} ${T.h.fass} Du hast ${tries===1?"es beim ersten Versuch":tries+" Versuche"} gebraucht.`.replace(/\s+/g," ")})}
+  else{
+   const hints=keys.map((k,j)=>ok[j]?"":T.h[k]).filter(Boolean);
+   foot.innerHTML=`<div class="sheet no"><h3>Noch nicht ${T.n}</h3><p>Das war ${name}. ${hints.join(" ")}</p><button class="btn bad" id="again2">Weiter umbauen</button></div>`;
+   document.getElementById("again2").onclick=()=>{res=null;draw()};
+  }
+ }
+ stage.onclick=e=>{const t=e.target.closest(".tile");if(!t)return;const k=+t.dataset.k;ix[k]=(ix[k]+1)%sets[k].length;if(res){res=null;foot.innerHTML="";}draw()};
+ draw();
+}
+
+/* ============ Shell ============ */
+
+/* ---------- Labor-Karten ---------- */
+const LAB={cut:mountCut,nose:mountNose,pour:mountPour,guess:mountGuess,build:mountBuild};
+let labClean=()=>{};
+function mountLab(c){
+ const stage=document.getElementById("stage"),foot=document.getElementById("foot");
+ const ctx={stage,foot,sheet(o){
+  if(!L.labDone){L.labDone=true;L.phase="fb";finishCard(!!o.ok)}
+  foot.innerHTML=`<div class="sheet ${o.ok?"ok":"no"}"><h3>${o.title}</h3>${o.stars!=null?`<div class="stars" aria-label="${o.stars} von 3 Sternen">${stars(o.stars)}</div>`:""}<p>${o.text}</p>${o.extra||""}<button class="btn ${o.ok?"good":"bad"}" data-act="next">Weiter</button><button class="skip" data-act="labretry">Nochmal spielen</button></div>`;
+  const b=foot.querySelector(".btn");if(b)b.focus();
+ }};
+ labClean=LAB[c.kind](ctx)||(()=>{});
+}
+/* ---------- Zustand ---------- */
+const KEY="kenner-v1";
+let ST={xp:0,done:{},flex:[],streak:{n:0,week:-1},wrong:[]};
+try{const raw=localStorage.getItem(KEY);if(raw){const o=JSON.parse(raw);ST={xp:+o.xp||0,done:o.done&&typeof o.done==="object"?o.done:{},flex:Array.isArray(o.flex)?o.flex:[],streak:o.streak&&typeof o.streak==="object"?{n:+o.streak.n||0,week:+o.streak.week}:{n:0,week:-1},wrong:Array.isArray(o.wrong)?o.wrong:[]}}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}}
+const weekNow=()=>{const d=new Date();return Math.floor(((Date.now()-d.getTimezoneOffset()*6e4)/864e5+3)/7)};
+function streakNow(){const w=weekNow();return ST.streak.week===w||ST.streak.week===w-1?ST.streak.n:0}
+function bumpStreak(){const w=weekNow();if(ST.streak.week===w)return;ST.streak.n=(ST.streak.week===w-1?ST.streak.n:0)+1;ST.streak.week=w}
+
+/* ---------- Hilfen ---------- */
+const $app=document.getElementById("app");
+const shuffle=a=>{const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b};
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const ICON={
+ drop:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#C49A5B"/><g fill="#8E6A36"><circle cx="8" cy="9" r="1.3"/><circle cx="15" cy="8" r="1"/><circle cx="14" cy="15" r="1.4"/><circle cx="8.5" cy="15.5" r="1"/></g></svg>',
+ week:'<svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>',
+ x:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+ check:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
+};
+function glass(color){
+ return `<svg width="150" height="190" viewBox="0 0 120 150" role="img" aria-label="Weinglas mit Wein">
+ <defs><clipPath id="bowl"><path d="M28 8h64c0 46-14 70-32 70S28 54 28 8z"/></clipPath></defs>
+ <rect x="20" y="30" width="80" height="60" fill="${color}" clip-path="url(#bowl)"/>
+ <path d="M28 8h64c0 46-14 70-32 70S28 54 28 8z" fill="none" stroke="var(--muted)" stroke-width="3"/>
+ <path d="M60 78v52M38 134c0-5 44-5 44 0" fill="none" stroke="var(--muted)" stroke-width="3" stroke-linecap="round"/></svg>`}
+const VIS={
+ grape:()=>`<svg width="190" height="150" viewBox="0 0 190 150" role="img" aria-label="Aufgeschnittene blaue Traube: dunkle Schale außen, helles Fruchtfleisch innen"><circle cx="95" cy="75" r="66" fill="#3A2150"/><circle cx="95" cy="75" r="55" fill="#E7E1B2"/><ellipse cx="82" cy="72" rx="7" ry="11" fill="#7C5A2E" transform="rotate(-20 82 72)"/><ellipse cx="108" cy="80" rx="7" ry="11" fill="#7C5A2E" transform="rotate(20 108 80)"/></svg>`,
+ lemon:()=>`<svg width="150" height="120" viewBox="0 0 150 120" role="img" aria-label="Aufgeschnittene Zitrone"><circle cx="75" cy="60" r="52" fill="#F2D64B"/><circle cx="75" cy="60" r="44" fill="#FBF0A8"/><g stroke="#F2D64B" stroke-width="3"><path d="M75 60V18M75 60l30-30M75 60h42M75 60l30 30M75 60v42M75 60L45 90M75 60H33M75 60L45 30"/></g></svg>`,
+ milk:()=>`<svg width="260" height="130" viewBox="0 0 260 130" role="img" aria-label="Drei Gläser: Magermilch, Vollmilch, Sahne">${[["Leicht","#DCE6F0",0],["Mittel","#F4F1E6",90],["Kräftig","#FFF6D6",180]].map(([l,c,x])=>`<g transform="translate(${x},0)"><path d="M12 14h56l-6 84H18z" fill="${c}" stroke="var(--muted)" stroke-width="3" stroke-linejoin="round"/><text x="40" y="122" text-anchor="middle" font-size="14" fill="var(--muted)" font-family="Instrument Sans,sans-serif">${l}</text></g>`).join("")}</svg>`
+};
+function prof(rows){return `<div class="prof">${rows.map(([l,v])=>`<div><span>${l}</span><span class="bar">${[1,2,3,4,5].map(i=>`<i class="${i<=v?"on":""}"></i>`).join("")}</span></div>`).join("")}</div>`}
+function lerp(a,b,t){return Math.round(a+(b-a)*t)}
+function mix(c1,c2,t){const p=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));const A=p(c1),B=p(c2);return "rgb("+A.map((v,i)=>lerp(v,B[i],t)).join(",")+")"}
+
+/* ---------- Ansichten ---------- */
+let view="home", tab="wine", L=null;
+
+function home(){
+ const dl=LESSONS.filter(l=>l.dom===tab);
+ const next=dl.find(l=>!ST.done[l.id]);
+ const body=CHAPTERS.filter(c=>c.dom===tab).map(c=>`<section class="chapter"><h2>${c.title}<span class="prog">${dl.filter(l=>l.ch===c.id&&ST.done[l.id]).length} von ${dl.filter(l=>l.ch===c.id).length}</span></h2><p class="sub">${c.sub}</p><div class="path">${LESSONS.filter(l=>l.ch===c.id).map(l=>{
+   const n=dl.indexOf(l)+1,d=ST.done[l.id],nx=next&&next.id===l.id;
+   return `<button class="lesson ${d?"done":""} ${nx?"next":""}" data-act="start" data-id="${l.id}"><span class="node">${d?ICON.check:n}</span><span><span class="t">${l.title}</span><br><span class="s">${l.sub}</span></span></button>`}).join("")}</div></section>`).join("");
+ return `<div class="screen"><div class="top"><div class="brand">Kenner</div><div class="stats"><span class="chip" title="Wochenserie">${ICON.week}${streakNow()} ${streakNow()===1?"Woche":"Wochen"}</span><span class="chip" title="Punkte">${ICON.drop}${ST.xp}</span></div></div>
+ <div class="tabs" role="tablist"><button class="tab" role="tab" aria-selected="${tab==="wine"}" data-act="tab" data-v="wine">Wein</button><button class="tab" role="tab" aria-selected="${tab==="spirits"}" data-act="tab" data-v="spirits">Spirituosen</button></div>
+ <div class="scroll">${next?`<button class="resume" data-act="start" data-id="${next.id}"><small>${ST.done[dl[0].id]?"Weiter lernen":"Hier starten"}</small><b>${next.title}</b></button>`:""}${body}</div>${nav()}</div>`}
+function nav(){return `<nav class="nav"><button data-act="go" data-v="home" ${view==="home"?'aria-current="page"':""}>Lernen</button><button data-act="go" data-v="flex" ${view==="flex"?'aria-current="page"':""}>Flex-Sammlung</button></nav>`}
+function flexView(){
+ const got=LESSONS.filter(l=>ST.flex.includes(l.id));
+ return `<div class="screen"><div class="top"><div class="brand">Flex-Sammlung</div></div><div class="scroll">${got.length?got.map(l=>`<div class="flex-item"><div class="k">${l.title}</div><p>${l.flex}</p><button class="linkbtn" data-act="copy" data-id="${l.id}">Text kopieren</button></div>`).join(""):`<p class="empty">Hier landet nach jeder Lektion ein Fakt, den du beim nächsten Essen erzählen kannst.</p>`}
+ <div class="reset"><button class="linkbtn" data-act="reset">Fortschritt zurücksetzen</button></div></div>${nav()}</div>`}
+
+/* Lektion */
+function startLesson(id){
+ const les=LESSONS.find(l=>l.id===id);
+ const rev=ST.wrong.map(k=>k.split("|")).filter(([lid])=>lid!==id).slice(0,2).map(([lid,i])=>{const c=LESSONS.find(l=>l.id===lid)?.cards[+i];return c&&c.t==="choice"?Object.assign({},c,{review:true,key:lid+"|"+i}):null}).filter(Boolean);
+ const cards=les.cards.map((c,i)=>Object.assign({},c,{key:id+"|"+i})).concat(rev);
+ L={les,cards,i:0,first:0,total:0,phase:"ask",sel:null,mistakes:0,skipOK:!!ST.done[id]};
+ prepCard();view="lesson";render();
+}
+function prepCard(){
+ const c=L.cards[L.i];L.phase="ask";L.sel=null;L.mistakes=0;L.val=null;L.perm=c.t==="choice"?shuffle(c.opts.map((_,i)=>i)):null;L.reached=false;L.pairs=[];L.left=null;L.placed=[];L.swap=null;L.labDone=false;
+ if(c.t==="match"){L.rights=shuffle(c.pairs.map((p,i)=>i));L.matched=[]}
+ if(c.t==="order"){L.pool=shuffle(c.items.map((_,i)=>i));if(L.pool.every((v,i)=>v===i))L.pool.reverse()}
+ if(c.t==="explore"){L.val={skin:0,sugar:0,temp:4,abv:20,barrel:0,tea:0,climate:12,blend:0,sour:0}[c.kind];L.max=L.val}
+ if(c.t==="bucket"){L.pool=shuffle(c.items.map((_,i)=>i));L.bdone=[]}
+ if(c.t==="dials"){L.dv=c.dials.map(()=>0)}
+}
+const HOW={choice:"Wähle eine Antwort und tippe auf Prüfen.",match:"Tippe links einen Begriff an, dann rechts das passende.",order:"Tippe die Antworten in der richtigen Reihenfolge an.",bucket:"Tippe den Korb, in den der Begriff gehört.",hotspot:"Tippe auf die richtige Stelle.",dials:"Stelle jeden Regler ein und tippe auf Prüfen."};
+function howHtml(c){const h=HOW[c.t];return h?`<p class="how">${h}</p>`:""}
+function lessonView(){
+ const c=L.cards[L.i];
+ const segs=L.cards.map((_,i)=>{const on=i<L.i||(i===L.i&&L.phase==="fb")?"on":"";return L.skipOK?`<button class="segb ${on} ${i===L.i?"cur":""}" data-act="jump" data-i="${i}" aria-label="Zu Karte ${i+1} springen"></button>`:`<span class="seg ${on}"></span>`}).join("");
+ return `<div class="screen"><div class="lbar"><button class="x" data-act="quit" aria-label="Lektion beenden">${ICON.x}</button><div class="segs">${segs}</div></div>
+ <div class="stage" id="stage">${cardHtml(c)}</div><div class="foot" id="foot" aria-live="polite">${footHtml(c)}</div></div>`}
+
+function cardHtml(c){
+ const tag=c.review?`<span class="tag">Auffrischer</span>`:c.tag?`<span class="tag">${c.tag}</span>`:c.kicker?`<span class="tag">${c.kicker}</span>`:"";
+ const vis=c.vis?`<div class="vis">${VIS[c.vis]()}</div>`:"";
+ if(c.t==="info")return `${tag}<h2 class="q">${c.title}</h2>${vis}<div class="prose">${c.body}</div>${c.prof?prof(c.prof):""}${c.chips?`<div class="chips">${c.chips.map(x=>`<span>${x}</span>`).join("")}</div>`:""}`;
+ if(c.t==="choice")return `${tag}<h2 class="q">${c.q}</h2>${howHtml(c)}${vis}<div class="opts" data-keys="1">${L.perm.map(oi=>{
+   let cl="opt";if(L.phase==="ask"&&L.sel===oi)cl+=" sel";if(L.phase==="fb"){if(oi===c.a)cl+=" right";else if(oi===L.sel)cl+=" wrong"}
+   return `<button class="${cl}" data-act="pick" data-i="${oi}" ${L.phase==="fb"?"disabled":""}><span style="opacity:.55;margin-right:10px;font-weight:600">${L.perm.indexOf(oi)+1}</span>${c.opts[oi]}</button>`}).join("")}</div><p class="hint">Tasten: 1 bis ${c.opts.length} wählen, Enter bestätigt.</p>`;
+ if(c.t==="explore")return `${tag}<h2 class="q">${c.q}</h2>${howHtml(c)}<div class="prose" style="margin-bottom:10px">${c.prompt}</div>${exploreHtml(c)}`;
+ if(c.t==="match"){
+  const ok=i=>L.matched.includes(i);
+  return `${tag}<h2 class="q">${c.q}</h2>${howHtml(c)}<div class="cols" id="cols"><div style="display:grid;gap:10px">${c.pairs.map((p,i)=>`<button class="${ok(i)?"ok":L.left===i?"sel":""}" data-act="ml" data-i="${i}" ${ok(i)?"disabled":""}>${p[0]}</button>`).join("")}</div><div style="display:grid;gap:10px">${L.rights.map(i=>`<button class="${ok(i)?"ok":""}" data-act="mr" data-i="${i}" ${ok(i)?"disabled":""}>${c.pairs[i][1]}</button>`).join("")}</div></div>`}
+ if(c.t==="order"){
+  const fb=L.phase==="fb";
+  return `${tag}<h2 class="q">${c.q}</h2>${howHtml(c)}<div class="slots">${c.items.map((_,s)=>{const it=L.placed[s];const has=it!==undefined;
+   return `<button class="slot ${has?"fill":""} ${L.swap===s?"swap":""} ${fb?(it===s?"right":"wrong"):""}" data-act="unplace" data-s="${s}" ${fb||!has?"disabled":""}><span class="n">${s+1}</span>${has?c.items[it]:""}</button>`}).join("")}</div>
+   ${fb?"":`<p class="hint" style="display:block;margin:-6px 0 12px">Tippe auf zwei Antworten, um sie zu tauschen. Nochmal auf dieselbe tippen nimmt sie zurück.</p>`}<div class="pool">${L.pool.map(i=>`<button data-act="place" data-i="${i}" ${L.placed.includes(i)||fb?"disabled":""}>${c.items[i]}</button>`).join("")}</div>`}
+if(c.t==="lab")return "";
+ if(c.t==="hotspot")return `${tag}<h2 class="q">${c.q}</h2>${howHtml(c)}<div class="vis hs">${HS[c.map](c)}</div>${c.hint?`<p class="hint" style="display:block">${c.hint}</p>`:""}`;
+ if(c.t==="bucket"){
+  const rem=L.pool.filter(i=>!L.bdone.includes(i)),cur=rem[0];
+  return `${tag}<h2 class="q">${c.q}</h2>${howHtml(c)}${cur!==undefined?`<div class="bcur" id="bcur">${c.items[cur][0]}</div>`:""}<div class="bcount">${L.bdone.length} von ${c.items.length} sortiert</div><div class="buckets">${c.buckets.map((bk,bi)=>`<button class="bucket" data-act="bput" data-b="${bi}" ${cur===undefined?"disabled":""}><b>${bk}</b><span>${c.items.filter((it,ii)=>L.bdone.includes(ii)&&it[1]===bi).map(it=>`<i>${it[0]}</i>`).join("")}</span></button>`).join("")}</div>`}
+ if(c.t==="dials")return `${tag}<h2 class="q">${c.q}</h2>${howHtml(c)}<div class="prose" style="margin-bottom:16px">${c.intro||""}</div>${c.dials.map((d,i)=>`<label class="dial"><span>${d.label}</span><b id="dv${i}">${L.dv[i]}</b><input type="range" min="0" max="5" step="1" value="${L.dv[i]}" data-dial="${i}" aria-label="${d.label}"><small><span>${d.lo||"wenig"}</span><span>${d.hi||"viel"}</span></small></label>`).join("")}`;
+ return "";
+}
+function hsOverlay(c){
+ return c.regions.map(r=>{
+  const st=L.phase==="fb"?(r.id===c.ans?"right":r.id===L.sel?"wrong":""):"";
+  const shape=r.s==="c"?`<circle cx="${r.x}" cy="${r.y}" r="${r.r}" class="hot ${st}"/>`:r.s==="p"?`<polygon points="${r.pts}" class="hot ${st}"/>`:`<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="6" class="hot ${st}"/>`;
+  const cap=L.phase==="fb"&&r.label&&r.s==="c"?`<text class="cap" x="${r.x}" y="${r.y+r.r+13}">${r.label}</text>`:"";
+  return `<g data-act="hs" data-id="${r.id}" tabindex="0" role="button" aria-label="${r.label||r.id}">${shape}${cap}</g>`}).join("")}
+const HS={
+ france:c=>`<svg viewBox="0 0 300 290" role="img" aria-label="Schematische Karte von Frankreich"><polygon points="185,22 222,38 238,62 262,78 270,115 262,150 280,185 278,225 245,238 215,245 185,258 150,262 100,258 95,235 98,200 88,175 72,150 52,125 28,108 22,85 50,70 80,72 95,50 130,42 155,35" fill="var(--card)" stroke="var(--muted)" stroke-width="2.5" stroke-linejoin="round"/>${hsOverlay(c)}</svg>`,
+ label:c=>`<svg viewBox="0 0 260 290" role="img" aria-label="Weinetikett"><rect x="4" y="4" width="252" height="282" rx="14" fill="#F4ECD8" stroke="#C9BB98" stroke-width="3"/><g font-family="Instrument Sans,sans-serif" fill="#2B1D22" text-anchor="middle"><text x="130" y="50" font-size="14" font-weight="700" letter-spacing="2">WEINGUT HANGSTEIN</text><text x="130" y="96" font-size="36" font-family="Gloock,Georgia,serif">2021</text><text x="130" y="128" font-size="21">Riesling</text><text x="130" y="152" font-size="15">Kabinett</text><text x="130" y="174" font-size="15">trocken</text><text x="130" y="210" font-size="17" letter-spacing="1">MOSEL</text><text x="62" y="252" font-size="15">11,5 % vol</text><text x="196" y="252" font-size="15">0,75 l</text></g>${hsOverlay(c)}</svg>`,
+ slope:c=>`<svg viewBox="0 0 300 200" role="img" aria-label="Querschnitt durch ein Flusstal mit Sonne im Süden"><polygon points="0,90 60,45 130,150 175,150 245,62 300,90 300,200 0,200" fill="var(--line)" stroke="var(--muted)" stroke-width="2.5" stroke-linejoin="round"/><rect x="130" y="146" width="45" height="8" fill="#6FA8DC"/><circle cx="268" cy="30" r="14" fill="#E3AE3C"/><g stroke="#E3AE3C" stroke-width="3" stroke-linecap="round"><path d="M250 38l-26 12M252 26l-30-4M258 50l-14 22"/></g><text x="16" y="24" font-size="13" fill="var(--muted)" font-family="Instrument Sans,sans-serif">Norden</text><text x="196" y="22" font-size="13" fill="var(--muted)" font-family="Instrument Sans,sans-serif">Süden</text>${hsOverlay(c)}</svg>`
+};
+function tumbler(frac,col1,col2){
+ const h=70,y0=30,w=frac*h,wy=y0+h-w;
+ return `<svg width="170" height="150" viewBox="0 0 120 110" role="img" aria-label="Glas mit Spirituose"><defs><clipPath id="tum"><path d="M26 18h68l-6 82H32z"/></clipPath></defs><rect x="20" y="30" width="80" height="70" fill="${col2}" clip-path="url(#tum)"/><rect x="20" y="${wy}" width="80" height="${w}" fill="${col1}" clip-path="url(#tum)"/><path d="M26 18h68l-6 82H32z" fill="none" stroke="var(--muted)" stroke-width="3" stroke-linejoin="round"/></svg>`}
+function exploreParts(c){
+ if(c.kind==="tea"){const m=L.val,stops=["#F3E3B0","#D9A441","#A8661E","#6A3A12"],k=Math.min(2.999,m/10*3),i=Math.floor(k),col=mix(stops[i],stops[i+1],k-i);
+  const lab=m<2?"Mild und hell, kaum Gerbstoffe":m<5?"Kräftig und angenehm":m<8?"Spürbar herb":"Sehr herb: der Mund fühlt sich trocken an und zieht sich zusammen. Das sind Gerbstoffe, genau wie das Tannin im Rotwein";
+  return {vis:tumbler(.7,col,"#F6F4EA"),read:`<b>${m} ${m===1?"Minute":"Minuten"} gezogen</b><span>${lab}.</span>`,min:0,max:10,step:1,label:"Ziehzeit des Tees in Minuten",cls:"vis"}}
+ if(c.kind==="climate"){const v=L.val,cl=x=>Math.max(1,Math.min(5,x)),s=cl(Math.round(5-(v-12)*.4)),a=cl(Math.round(1+(v-12)*.4));
+  const lab=v<15?"Kühl, zum Beispiel Mosel oder Champagne":v<17?"Gemäßigt, zum Beispiel Burgund oder Bordeaux":v<19?"Warm, zum Beispiel Rioja oder Toskana":"Heiß, zum Beispiel Südaustralien";
+  return {vis:`<div style="width:100%">${prof([["Säure",s],["Alkohol",a],["Körper",a]])}</div>`,read:`<b>Ø ${v} °C: ${lab}</b><span>Je wärmer, desto zuckerreicher die Trauben und desto weniger Säure. Die Temperaturen sind grobe Richtwerte für die Wachstumszeit.</span>`,min:12,max:22,step:1,label:"Mittlere Temperatur in der Wachstumszeit",cls:"vis"}}
+ if(c.kind==="blend"){const v=L.val,f=v/100;
+  const lab=v<=20?"Fast reiner Merlot: weich und pflaumig":v<=60?"Mischung: Rundheit trifft Struktur":v<=90?"Bordeaux-Stil: Cabernet gibt Struktur, Merlot Rundheit":"Reiner Cabernet: kräftig und tanninreich";
+  return {vis:`<div style="width:100%">${prof([["Tannin",Math.round(3+2*f)],["Körper",Math.round(4+f)],["Weichheit",Math.round(4-2*f)]])}</div>`,read:`<b>${v} % Cabernet, ${100-v} % Merlot</b><span>${lab}.</span>`,min:0,max:100,step:10,label:"Anteil Cabernet Sauvignon in Prozent",cls:"vis"}}
+ if(c.kind==="sour"){const v=L.val,cl=x=>Math.max(1,Math.min(5,x));
+  const lab=v<1.5?"Sehr sauer, die Limette dominiert":v<2.5?"Knackig-sauer, für Fans von Säure":v<3.5?"Ausgewogen: Süße und Säure halten sich die Waage":v<4.5?"Eher süß, die Frische geht verloren":"Zu süß und pappig";
+  return {vis:`<div style="width:100%">${prof([["Süße",cl(Math.round(v))],["Säure",3]])}</div>`,read:`<b>${v} cl Zuckersirup</b><span>${lab}.</span>`,min:0,max:6,step:1,label:"Zuckersirup in Zentilitern",cls:"vis"}}
+ if(c.kind==="abv"){const v=L.val,lab=v<37.5?"Liköre und Bitter liegen oft in diesem Bereich":v<40?"Gin, Rum und Wodka (EU-Minimum 37,5 %)":v<45?"Übliche Trinkstärke von Whisky und Cognac (EU-Minimum 40 %)":v<57?"Stärkere Abfüllung mit mehr Duft und Körper":"Navy Strength oder Fassstärke";
+  return {vis:tumbler(v/100,"#D9A441","#D6E6F0"),read:`<b>${v} Vol.-% = ${v*2} Proof (US)</b><span>${lab}. Das Glas zeigt den Anteil Alkohol (gelb) am Volumen.</span>`,min:20,max:70,step:1,label:"Alkoholgehalt in Volumenprozent",cls:"vis"}}
+ if(c.kind==="barrel"){const y=L.val,stops=["#EDEBDD","#E6C77A","#CC8A3A","#A25A1E","#6F3412"],k=Math.min(3.999,y/25*4),i=Math.floor(k),col=mix(stops[i],stops[i+1],k-i);
+  const left=Math.round(100*Math.pow(.98,y));
+  const st=y===0?"Frisch destilliert: klar wie Wasser":y<3?"Noch kein Whisky: für Scotch fehlen die 3 Jahre":y<8?"Jung: hell bis goldfarben, frisch und fruchtig":y<15?"Reif: kräftigeres Gold bis Bernstein, mehr Vanille und Würze":"Alt: tiefes Bernstein, viel Holz und Tiefe";
+  return {vis:tumbler(.7,col,"#F6F4EA"),read:`<b>${y} ${y===1?"Jahr":"Jahre"} im Fass</b><span>${st}. Etwa ${left} % der ursprünglichen Menge sind noch im Fass (2 % Engelsanteil pro Jahr).</span>`,min:0,max:25,step:1,label:"Jahre im Fass",cls:"vis"}}
+ if(c.kind==="skin"){
+  const v=L.val,stops=["#EDE3A3","#F4C9CB","#E8838F","#A82E4C","#5B0F29"],k=v/25,i=Math.min(3,Math.floor(k)),col=mix(stops[i],stops[i+1],k-i);
+  const st=[["Kaum Schalenkontakt","Sehr hell: Blanc de Noirs oder sehr helles Rosé."],["Wenige Stunden","Helles Rosé."],["Bis zu einem Tag","Kräftiges Rosé."],["Mehrere Tage","Leichter Rotwein. Mit der Farbe gehen Tannine über: Gerbstoffe, die den Mund trocken und rau machen, wie starker schwarzer Tee."],["Zwei Wochen und mehr","Dunkler Rotwein mit viel Tannin, also sehr trocken und rau im Mund."]][Math.round(k)];
+  return {vis:glass(col),read:`<b>${st[0]}</b><span>${st[1]}</span>`,min:0,max:100,step:5,label:"Zeit auf der Schale",cls:"vis"}}
+ if(c.kind==="sugar"){
+  const g=L.val,cubes=g*.75/3,n=Math.round(cubes);
+  const name=g<=4?"trocken":g<=9?"trocken, wenn die Säure hoch genug ist":g<=12?"halbtrocken":g<=18?"halbtrocken bei hoher Säure, sonst lieblich":g<=45?"lieblich":"süß";
+  return {vis:Array(Math.max(0,n)).fill('<i class="cube"></i>').join(""),read:`<b>${g} g/l: ${name}</b><span>Das sind ${cubes.toFixed(1).replace(".",",")} Stück Würfelzucker (3 g) pro Flasche à 0,75 l.</span>`,min:0,max:60,label:"Restzucker in Gramm pro Liter",cls:"cubes"}}
+ const t=L.val;
+ const bands=[[6,8,"Sekt"],[8,12,"Weißwein"],[14,16,"Leichter Rotwein"],[16,18,"Kräftiger Rotwein"]];
+ const hits=bands.filter(b=>t>=b[0]&&t<=b[1]),hit=hits[0];
+ const msg=hit?[hits.map(h=>h[2]).join(" und "),"Das liegt im idealen Bereich."]:t<6?["Zu kalt","Die Aromen bleiben verschlossen."]:t<14?["Zwischen den Bereichen","Für Sekt und Weißwein zu warm, für Rotwein noch zu kühl."]:t>18?["Zu warm","Der Alkohol wirkt stechend, der Wein breit."]:["Zwischen den Bereichen","Noch nicht ganz im Rotwein-Bereich."];
+ const p=x=>((x-4)/18*100)+"%";
+ return {vis:bands.map(b=>`<i class="${hits.includes(b)?"hot":""}" style="left:${p(b[0])};width:${(b[1]-b[0])/18*100}%"></i>`).join("")+[4,8,12,16,20].map(x=>`<span class="lab" style="left:${p(x)}">${x} °C</span>`).join(""),read:`<b>${t} °C: ${msg[0]}</b><span>${msg[1]}</span>`,min:4,max:22,label:"Temperatur in Grad Celsius",cls:"scale"};
+}
+function exploreHtml(c){const p=exploreParts(c);return `<div class="${p.cls}" id="ex-vis">${p.vis}</div><input class="range" id="rng" type="range" min="${p.min}" max="${p.max}" step="${p.step||1}" value="${L.val}" aria-label="${p.label}"><div class="readout" id="ex-read" aria-live="polite">${p.read}</div>`}
+function footHtml(c){
+ const m=footMain(c);
+ return m+(L.skipOK&&L.phase==="ask"&&c.t!=="info"?`<button class="skip" data-act="next">Karte überspringen</button>`:"")}
+function footMain(c){
+ if(L.phase==="fb"&&c.t!=="info"&&c.t!=="explore"){
+  const ok=c.t==="match"||c.t==="bucket"||L.mistakes===0;
+  const extra=(c.t==="match"||c.t==="bucket")&&L.mistakes?` Du hattest ${L.mistakes} Fehlversuch${L.mistakes>1?"e":""}.`:c.t==="order"&&L.mistakes?" Richtig ist: "+c.items.map((x,i)=>(i+1)+". "+x).join(", ")+".":c.t==="dials"&&L.mistakes?" Richtig wäre ungefähr: "+c.dials.map(d=>d.label+" "+d.t).join(", ")+".":"";
+  return `<div class="sheet ${ok?"ok":"no"}"><h3>${c.t==="match"||c.t==="bucket"?"Geschafft":ok?"Richtig":"Nicht ganz"}</h3><p>${c.why}${extra}</p><button class="btn ${ok?"good":"bad"}" data-act="next">Weiter</button></div>`}
+ let dis=false,label="Weiter",act="next";
+ if(c.t==="choice"){label="Prüfen";act="check";dis=L.sel===null}
+ if(c.t==="explore")dis=!L.reached;
+ if(c.t==="match")return L.matched.length===c.pairs.length?"":`<button class="btn" disabled>Ordne alles zu</button>`;
+ if(c.t==="order"){label="Prüfen";act="check";dis=L.placed.length<c.items.length}
+ if(c.t==="lab")return "";
+ if(c.t==="hotspot")return "";
+ if(c.t==="bucket")return "";
+ if(c.t==="dials"){label="Prüfen";act="check"}
+ return `<button class="btn" data-act="${act}" ${dis?"disabled":""}>${label}</button>`;
+}
+function setFoot(){const f=document.getElementById("foot"),c=L.cards[L.i];if(f)f.innerHTML=footHtml(c)}
+function setStage(){const s=document.getElementById("stage"),c=L.cards[L.i];if(s)s.innerHTML=cardHtml(c)}
+
+function finishCard(correctFirst){
+ const c=L.cards[L.i];
+ if(c.t==="info"||c.t==="explore")return;
+ L.total++;if(correctFirst){L.first++}
+ if(c.t==="choice"&&c.key){
+  const k=c.key,has=ST.wrong.includes(k);
+  if(correctFirst&&has)ST.wrong=ST.wrong.filter(x=>x!==k);
+  if(!correctFirst&&!has)ST.wrong.push(k);
+  if(ST.wrong.length>12)ST.wrong.shift();save();
+ }
+}
+function next(){
+ if(L.i<L.cards.length-1){L.i++;prepCard();render()}else{complete()}
+}
+function complete(){
+ const id=L.les.id,first=!ST.done[id],gain=first?20+L.first*10:5;
+ ST.xp+=gain;ST.done[id]=true;if(!ST.flex.includes(id))ST.flex.push(id);bumpStreak();save();
+ view="result";L.gain=gain;L.newFlex=first;L.doneAt=Date.now();render();
+}
+function resultView(){
+ const nxt=LESSONS.filter(l=>l.dom===L.les.dom)[LESSONS.filter(l=>l.dom===L.les.dom).indexOf(L.les)+1];
+ return `<div class="screen"><div class="scroll"><div class="result"><span class="tag">Lektion geschafft${L.total?` · ${L.first} von ${L.total} auf Anhieb`:""}</span><h1>${L.les.title}</h1><div class="xp">${ICON.drop.replace("<svg","<svg width=24 height=24")} +${L.gain}</div>
+ <div class="flexcard"><div class="k">Flex-Fakt${L.newFlex?"":" (schon gesammelt)"}</div><p>${L.les.flex}</p></div></div></div><div class="foot">${nxt?`<button class="btn" data-act="nextlesson" data-id="${nxt.id}">Nächste Lektion</button>`:""}<button class="${nxt?"linkbtn":"btn"}" data-act="home" style="${nxt?"display:block;margin:6px auto 0":""}">Zur Übersicht</button></div></div>`}
+
+function render(){
+ labClean();labClean=()=>{};
+ $app.innerHTML=view==="home"?home():view==="flex"?flexView():view==="lesson"?lessonView():resultView();
+ const rg=document.getElementById("rng");if(rg)rg.focus({preventScroll:true});
+ if(view==="lesson"&&L&&L.cards[L.i].t==="lab"&&L.phase==="ask"&&!document.querySelector("#foot .sheet"))mountLab(L.cards[L.i]);
+ fxAfterRender();
+}
+
+
+/* ---------- Bewegung: Eintritt, Rückmeldung, Konfetti ---------- */
+let FX={key:"",ph:""};
+function confetti(n,fromY){
+ if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+ const box=document.createElement("div");box.className="conf";
+ const cols=["var(--accent)","var(--gold)","var(--good)","var(--accent-soft)"];
+ const W=innerWidth,H=innerHeight,y0=fromY==null?H*.62:fromY;
+ for(let i=0;i<n;i++){const e=document.createElement("i");
+  const a=(Math.random()*Math.PI)+Math.PI,v=90+Math.random()*190;
+  e.style.cssText=`left:${W/2+(Math.random()-.5)*60}px;top:${y0}px;background:${cols[i%4]};--x:${Math.cos(a)*v}px;--y:${Math.sin(a)*v*.9+120+Math.random()*80}px;--r:${(Math.random()-.5)*720}deg;--d:${1.1+Math.random()*.7}s;--dl:${Math.random()*.12}s`;
+  box.appendChild(e)}
+ document.body.appendChild(box);setTimeout(()=>box.remove(),2000);
+}
+function fxAfterRender(){
+ let key=view,ph="";
+ if(view==="lesson"&&L){key=L.les.id+":"+L.i;ph=L.phase}
+ const fresh=key!==FX.key;
+ if(view==="lesson"){
+  const st=document.getElementById("stage");
+  if(fresh&&st)st.classList.add("enter");
+  if(!fresh&&ph==="fb"&&FX.ph!=="fb"){
+   const c=L.cards[L.i];
+   document.querySelectorAll(".opt.right,.cols button.ok,.slot.right").forEach(e=>e.classList.add("pop"));
+   document.querySelectorAll(".opt.wrong,.slot.wrong").forEach(e=>e.classList.add("pop"));
+   const good=!!document.querySelector("#foot .sheet.ok");
+   if(good&&c.t!=="lab")confetti(L.mistakes===0?26:12);
+  }
+  const on=document.querySelectorAll(".seg.on,.segb.on");
+  if(fresh&&on.length&&FX.key.split(":")[0]===L.les.id&&+FX.key.split(":")[1]===L.i-1&&["info","explore"].includes(L.cards[L.i-1].t))on[on.length-1].classList.add("fill");
+  if(!fresh&&ph==="fb"&&FX.ph!=="fb"&&on.length)on[on.length-1].classList.add("fill");
+ }
+ if(view==="result"&&fresh){const r=document.querySelector(".result");if(r)r.classList.add("enter");if(L&&L.newFlex)confetti(70,innerHeight*.35);else confetti(30,innerHeight*.35)}
+ if(view==="home"&&fresh){const h=document.querySelector(".scroll");if(h)h.classList.add("home-in")}
+ FX.key=key;FX.ph=ph;
+}
+
+/* ---------- Ereignisse ---------- */
+$app.addEventListener("click",e=>{
+ const b=e.target.closest("[data-act]");if(!b)return;
+ const a=b.dataset.act,c=L&&L.cards&&L.cards[L.i];
+ if(a==="start")return startLesson(b.dataset.id);
+ if(a==="tab"){tab=b.dataset.v;return render()}
+ if(a==="go"){view=b.dataset.v;return render()}
+ if(a==="home"||a==="quit"){if(a==="home"&&L&&L.doneAt&&Date.now()-L.doneAt<700)return;view="home";return render()}
+ if(a==="nextlesson"){return startLesson(b.dataset.id)}
+ if(a==="reset"){if(b.dataset.sure){ST={xp:0,done:{},flex:[],streak:{n:0,week:-1},wrong:[]};save();view="home";return render()}b.dataset.sure="1";b.textContent="Wirklich löschen? Nochmal tippen.";return}
+ if(a==="copy"){const l=LESSONS.find(x=>x.id===b.dataset.id);try{navigator.clipboard.writeText(l.flex).then(()=>{b.textContent="Kopiert"}).catch(()=>{b.textContent="Kopieren nicht möglich"})}catch(err){b.textContent="Kopieren nicht möglich"}return}
+ if(a==="labretry"){labClean();labClean=()=>{};return mountLab(c)}
+ if(a==="next")return next();
+ if(a==="jump"){L.i=+b.dataset.i;prepCard();return render()}
+ if(a==="pick"){L.sel=+b.dataset.i;setStage();return setFoot()}
+ if(a==="check"){
+  if(c.t==="choice"){L.mistakes=L.sel===c.a?0:1;L.phase="fb";finishCard(L.mistakes===0)}
+  else if(c.t==="order"){L.mistakes=L.placed.every((v,i)=>v===i)?0:1;L.phase="fb";finishCard(L.mistakes===0)}
+  else if(c.t==="dials"){L.mistakes=c.dials.every((d,i)=>Math.abs(L.dv[i]-d.t)<=1)?0:1;L.phase="fb";finishCard(L.mistakes===0)}
+  return render()
+ }
+ if(a==="hs"){if(L.phase!=="ask")return;L.sel=b.dataset.id;L.mistakes=L.sel===c.ans?0:1;L.phase="fb";finishCard(L.mistakes===0);return render()}
+ if(a==="bput"){
+  const rem=L.pool.filter(i=>!L.bdone.includes(i)),cur=rem[0];if(cur===undefined)return;
+  if(c.items[cur][1]===+b.dataset.b){L.bdone.push(cur);
+   if(L.bdone.length===c.items.length){L.phase="fb";finishCard(L.mistakes===0);return render()}
+   return setStage()}
+  L.mistakes++;b.classList.add("shake");return}
+ if(a==="ml"){L.left=+b.dataset.i;return setStage()}
+ if(a==="mr"){
+  if(L.left===null)return;
+  const r=+b.dataset.i;
+  if(r===L.left){L.matched.push(r);L.left=null;
+   if(L.matched.length===c.pairs.length){L.phase="fb";finishCard(L.mistakes===0);render();return}
+   setStage();return setFoot()}
+  L.mistakes++;L.left=null;setStage();
+  const btn=document.querySelector('[data-act="mr"][data-i="'+r+'"]');if(btn){btn.classList.add("miss","shake")}
+  return;
+ }
+ if(a==="place"){L.placed.push(+b.dataset.i);L.swap=null;setStage();return setFoot()}
+ if(a==="unplace"){const s=+b.dataset.s;
+  if(L.swap===null){L.swap=s}
+  else if(L.swap===s){L.placed.splice(s,1);L.swap=null}
+  else{const t=L.placed[s];L.placed[s]=L.placed[L.swap];L.placed[L.swap]=t;L.swap=null}
+  setStage();return setFoot()}
+});
+$app.addEventListener("input",e=>{
+ if(L&&e.target.dataset&&e.target.dataset.dial!==undefined){const i=+e.target.dataset.dial;L.dv[i]=+e.target.value;const o=document.getElementById("dv"+i);if(o)o.textContent=L.dv[i];return}
+ if(e.target.id!=="rng"||!L)return;
+ const c=L.cards[L.i];L.val=+e.target.value;
+ const goal={skin:L.val>=100,sugar:L.val>=50,temp:L.val>=20,abv:L.val>=57,barrel:L.val>=20,tea:L.val>=8,climate:L.val>=21,blend:L.val>=90,sour:L.val>=3}[c.kind];
+ const was=L.reached;if(goal)L.reached=true;
+ const p=exploreParts(c);
+ document.getElementById("ex-vis").innerHTML=p.vis;document.getElementById("ex-read").innerHTML=p.read;
+ if(L.reached!==was)setFoot();
+});
+document.addEventListener("keydown",e=>{
+ if(e.metaKey||e.ctrlKey||e.altKey)return;
+ const inInput=e.target&&e.target.tagName==="INPUT";
+ if(view!=="lesson"&&view!=="result")return;
+ if(view==="lesson"&&L&&L.cards[L.i].t==="lab"&&!document.querySelector("#foot .sheet"))return;
+ const ae=document.activeElement;if((e.key==="Enter"||e.key===" ")&&ae&&ae.dataset&&ae.dataset.act==="hs"){e.preventDefault();ae.dispatchEvent(new MouseEvent("click",{bubbles:true}));return}
+ if(e.key==="Enter"||(e.key===" "&&!inInput)){
+  const f=document.querySelector("#foot .btn:not(:disabled)")||document.querySelector(".foot .btn:not(:disabled)");
+  if(f){e.preventDefault();f.click()}return}
+ if(view!=="lesson"||!L||inInput)return;
+ const c=L.cards[L.i];const n=parseInt(e.key,10);
+ if(!n)return;
+ if(c.t==="choice"&&L.phase==="ask"&&L.perm[n-1]!==undefined){L.sel=L.perm[n-1];setStage();setFoot()}
+ else if(c.t==="bucket"&&L.phase==="ask"){const bb=document.querySelector('[data-act="bput"][data-b="'+(n-1)+'"]');if(bb)bb.click()}
+ else if(c.t==="order"&&L.phase==="ask"){const avail=L.pool.filter(i=>!L.placed.includes(i));if(avail[n-1]!==undefined){L.placed.push(avail[n-1]);setStage();setFoot()}}
+});
+render();
+</script>
+</body>
+</html>
