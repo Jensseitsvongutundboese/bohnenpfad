@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bohnenpfad</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gloock&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Eine schmale Handy-Spalte. Farben und Schriften folgen in Aufgabe 2 (docs/DESIGN.md). */
+:root{
+  --bg:#EEF0F4; --card:#FFFFFF; --ink:#1A1318; --muted:#5B6372; --line:#DDE1E8;
+  --accent:#8C1D40; --accent-ink:#FFFFFF; --accent-soft:#F4E3E9;
+  --good:#17784F; --good-soft:#DDF3E8; --bad:#B8302A; --bad-soft:#FBE4E1; --gold:#8A5A00;
+  --display:"Gloock",Georgia,serif; --accent-text:#8C1D40; --body:"Instrument Sans",system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#120E11; --card:#1C161A; --ink:#F1ECEF; --muted:#A59DA5; --line:#322A30;
+  --accent:#C8446F; --accent-text:#E87FA2; --accent-soft:#3A1B28; --good:#4CC38A; --good-soft:#12352A; --bad:#F0736B; --bad-soft:#3B1C1A; --gold:#E3AE3C; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#120E11; --card:#1C161A; --ink:#F1ECEF; --muted:#A59DA5; --line:#322A30;
+  --accent:#C8446F; --accent-text:#E87FA2; --accent-soft:#3A1B28; --good:#4CC38A; --good-soft:#12352A; --bad:#F0736B; --bad-soft:#3B1C1A; --gold:#E3AE3C; color-scheme:dark;}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;height:100dvh}
+body{background:var(--bg);color:var(--ink);font:400 17px/1.5 var(--body);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#app{max-width:520px;margin:0 auto;height:100%;position:relative;background:var(--bg)}
+@media (min-width:600px){#app{border-left:1px solid var(--line);border-right:1px solid var(--line)}}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.15}
+.screen{height:100%;display:flex;flex-direction:column}
+.scroll{flex:1;overflow-y:auto;padding:20px 16px 28px;min-width:0}
+
+/* home */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 16px 0}
+.brand{font:400 30px/1 var(--display);margin:0}
+.stats{display:flex;gap:8px}
+.chip{display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-weight:600;font-size:15px;font-variant-numeric:tabular-nums}
+.chip svg{width:16px;height:16px}
+.chapter{margin:8px 0 28px}
+.chapter h2{font-size:22px;margin-bottom:2px}
+.chapter .sub{color:var(--muted);font-size:15px;margin-bottom:14px}
+.path{position:relative;display:flex;flex-direction:column;gap:10px}
+.lesson{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+.lesson:hover{border-color:var(--accent)}
+.node{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:400 18px var(--display);background:var(--bg);border:2px solid var(--line);color:var(--muted)}
+.lesson.done .node{background:var(--good);border-color:var(--good);color:#fff}
+.lesson.next{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.lesson.next .node{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.lesson .t{font:400 19px/1.25 var(--display)}
+.lesson .s{color:var(--muted);font-size:14px}
+.x{min-height:44px}.x{min-width:44px;width:44px;height:44px}.linkbtn{padding:12px 4px}
+.foot{padding-bottom:max(18px,env(safe-area-inset-bottom))}
+.soon{margin-top:8px;padding:20px;border:1.5px dashed var(--line);border-radius:18px;color:var(--muted)}
+.nav{display:flex;border-top:1px solid var(--line);background:var(--card)}
+.nav button{flex:1;padding:12px 8px 14px;font-weight:600;font-size:14px;color:var(--muted)}
+.nav button[aria-current="page"]{color:var(--accent-text)}
+.flex-item{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px}
+.flex-item .k{font:600 13px var(--body);color:var(--accent-text);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.flex-item p{font-size:16px}
+.linkbtn{color:var(--muted);font-size:14px;text-decoration:underline;margin-top:6px}
+.empty{color:var(--muted);padding:24px 4px}
+.reset{margin:28px 0 8px;text-align:center}
+
+/* lesson */
+.lbar{display:flex;align-items:center;gap:12px;padding:14px 16px 0}
+.x{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--muted)}
+.x:hover{background:var(--card)}
+.segs{flex:1;display:flex;gap:4px}
+.seg{flex:1;height:6px;border-radius:99px;background:var(--line)}
+.seg.on{background:var(--accent)}
+.segb{flex:1;height:32px;display:flex;align-items:center;padding:0}
+.segb::before{content:"";flex:1;height:6px;border-radius:99px;background:var(--line)}
+.segb.on::before{background:var(--accent)}
+.segb.cur::before{height:10px;box-shadow:0 0 0 2px var(--accent-soft)}
+.skip{display:block;margin:8px auto 0;color:var(--muted);font-size:15px;text-decoration:underline;padding:10px 12px}
+.stage{flex:1;overflow-y:auto;padding:22px 16px 16px;min-width:0}
+.tag{display:inline-block;font:600 13px var(--body);padding:3px 10px;border-radius:99px;background:var(--accent-soft);color:var(--accent-text);margin-bottom:12px;letter-spacing:.02em}
+.q{font-size:27px;font-weight:400;margin-bottom:16px;letter-spacing:-.01em}
+.prose{font-size:18px;color:var(--ink)}
+.prose p+p{margin-top:12px}
+.prose b{font-weight:700}
+.vis{display:flex;justify-content:center;margin:4px 0 20px}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{width:100%;text-align:left;padding:15px 16px;border-radius:16px;background:var(--card);border:2px solid var(--line);font-weight:500}
+.opt:hover{border-color:var(--muted)}
+.opt.sel{border-color:var(--accent);background:var(--accent-soft)}
+.opt.right{border-color:var(--good);background:var(--good-soft)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt[disabled]{cursor:default}
+.foot{padding:12px 16px 18px;background:var(--bg)}
+.btn{width:100%;padding:16px;border-radius:16px;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:17px}
+.btn:disabled{background:var(--line);color:var(--muted);cursor:not-allowed}
+.btn.good{background:var(--good);color:#fff}
+.btn.bad{background:var(--bad);color:#fff}
+.sheet{border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px;animation:up .25s ease-out}
+.sheet.ok{background:var(--good-soft)}
+.sheet.no{background:var(--bad-soft)}
+.sheet h3{font-size:20px}
+.sheet.ok h3{color:var(--good)}
+.sheet.no h3{color:var(--bad)}
+.sheet p{font-size:16px}
+@keyframes up{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.sheet{animation:none}.shake{animation:none!important}}
+
+/* explore */
+.range{width:100%;height:36px;accent-color:var(--accent);margin:8px 0}
+.readout{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;min-height:86px}
+.readout b{display:block;font:400 19px var(--display);margin-bottom:2px}
+.readout span{color:var(--muted);font-size:15px}
+
+/* match & order */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cols button{padding:12px;border-radius:14px;border:2px solid var(--line);background:var(--card);text-align:left;font-size:15px;font-weight:500;line-height:1.3;min-height:64px}
+.cols button.sel{border-color:var(--accent);background:var(--accent-soft)}
+.cols button.ok{border-color:var(--good);background:var(--good-soft);color:var(--ink)}
+.cols button.miss{border-color:var(--bad);background:var(--bad-soft)}
+.shake{animation:sh .3s}
+@keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.slots{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+.slot{display:flex;align-items:center;gap:12px;min-height:54px;border:2px dashed var(--line);border-radius:14px;padding:8px 12px;color:var(--muted);width:100%;text-align:left}
+.slot.fill{border-style:solid;border-color:var(--accent);background:var(--accent-soft);color:var(--ink);font-weight:500}
+.slot.swap{outline:3px solid var(--accent);outline-offset:2px}
+.slot.right{border-color:var(--good);background:var(--good-soft)}
+.slot.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.slot .n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font:700 14px var(--body);color:var(--muted)}
+.how{color:var(--muted);font-size:15px;margin:-8px 0 14px}
+.resume{width:100%;text-align:left;background:var(--accent);color:var(--accent-ink);border-radius:20px;padding:16px 18px;margin:16px 0 22px;display:flex;flex-direction:column;gap:2px}
+.resume small{opacity:.85;font-size:13px;letter-spacing:.04em;text-transform:uppercase}
+.resume b{font:400 22px/1.2 var(--display)}
+.prog{font:600 13px var(--body);color:var(--muted);margin-left:8px;vertical-align:middle}
+.hint{color:var(--muted);font-size:13px;margin-top:14px}
+@media (pointer:coarse){.hint{display:none}}
+.pool{display:flex;flex-direction:column;gap:8px}
+.pool button{padding:13px 16px;border-radius:14px;background:var(--card);border:2px solid var(--line);text-align:left;font-weight:500}
+.pool button[disabled]{opacity:.5;text-decoration:line-through}
+
+/* profile bars */
+.prof{display:grid;gap:8px;margin:14px 0 4px}
+.prof div{display:grid;grid-template-columns:78px 1fr;align-items:center;gap:10px;font-size:14px;color:var(--muted)}
+.prof .bar{display:flex;gap:4px}
+.prof .bar i{flex:1;height:10px;border-radius:99px;background:var(--line)}
+.prof .bar i.on{background:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.chips span{padding:4px 12px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-size:14px}
+
+.hs svg{width:100%;max-width:340px;height:auto;display:block}
+.hot{cursor:pointer;fill:var(--accent-soft);stroke:var(--accent);stroke-width:2;fill-opacity:.55;transition:fill-opacity .15s}
+.hot:hover,.hot:focus{fill-opacity:1;outline:none}
+rect.hot,polygon.hot{fill:rgba(140,29,64,.06);stroke-dasharray:5 4}
+.hot.right{fill:var(--good);stroke:var(--good);fill-opacity:.9;stroke-dasharray:none}
+.hot.wrong{fill:var(--bad);stroke:var(--bad);fill-opacity:.9;stroke-dasharray:none}
+.hs text.cap{font:600 11px var(--body);fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:3px;text-anchor:middle}
+.bcur{text-align:center;background:var(--card);border:2px solid var(--accent);border-radius:18px;padding:18px 12px;font:400 26px var(--display);margin-bottom:6px}
+.bcount{text-align:center;color:var(--muted);font-size:14px;margin-bottom:14px}
+.buckets{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bucket{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px;min-height:96px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.bucket:hover{border-color:var(--accent)}
+.bucket b{font:400 17px var(--display)}
+.bucket span{display:flex;flex-wrap:wrap;gap:4px}
+.bucket i{font-style:normal;font-size:13px;background:var(--good-soft);color:var(--ink);padding:2px 8px;border-radius:99px}
+.dial{display:grid;grid-template-columns:1fr 36px;grid-template-areas:"l v" "r r" "e e";gap:2px 8px;margin-bottom:14px;align-items:center}
+.dial>span{grid-area:l;font-weight:600}.dial>b{grid-area:v;text-align:right;font:400 22px var(--display)}
+.dial input{grid-area:r;width:100%;height:36px;accent-color:var(--accent)}
+.dial small{grid-area:e;display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-top:-6px}
+/* result */
+.result{text-align:center;padding-top:8px}
+.result h1{font-size:34px;margin:8px 0 4px;letter-spacing:-.02em}
+.result .xp{display:inline-flex;gap:8px;align-items:center;margin:14px 0 22px;font-weight:700;font-size:19px;color:var(--gold)}
+.flexcard{text-align:left;background:var(--ink);color:var(--bg);border-radius:20px;padding:20px;margin-bottom:8px}
+.flexcard .k{font:600 13px var(--body);letter-spacing:.08em;text-transform:uppercase;opacity:.7;margin-bottom:8px}
+.flexcard p{font-size:18px;line-height:1.45}
+
+/* ---------- Bewegung ---------- */
+.stage.enter>*{animation:rise .42s cubic-bezier(.2,.8,.2,1) both}
+.stage.enter>*:nth-child(2){animation-delay:.05s}.stage.enter>*:nth-child(3){animation-delay:.1s}
+.stage.enter>*:nth-child(4){animation-delay:.15s}.stage.enter>*:nth-child(5){animation-delay:.2s}
+.stage.enter .opts .opt{animation:rise .4s cubic-bezier(.2,.8,.2,1) both}
+.stage.enter .opts .opt:nth-child(1){animation-delay:.12s}.stage.enter .opts .opt:nth-child(2){animation-delay:.18s}
+.stage.enter .opts .opt:nth-child(3){animation-delay:.24s}.stage.enter .opts .opt:nth-child(4){animation-delay:.3s}
+@keyframes rise{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+.btn,.opt,.cols button,.pool button,.slot,.lesson{transition:transform .12s ease,background-color .18s,border-color .18s}
+.btn:active:not(:disabled),.opt:active:not([disabled]),.cols button:active:not(:disabled),.pool button:active:not(:disabled),.lesson:active{transform:scale(.97)}
+.opt.sel{animation:pick .22s ease-out}
+@keyframes pick{50%{transform:scale(1.025)}}
+.opt.right.pop,.cols button.ok.pop{animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.045)}100%{transform:scale(1)}}
+.opt.wrong.pop,.slot.wrong.pop{animation:sh .38s}
+.seg.on.fill{transform-origin:left;animation:fillseg .45s ease-out}
+.segb.on.fill::before{transform-origin:left;animation:fillseg .45s ease-out}
+@keyframes fillseg{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.conf{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:hidden;z-index:50}
+.conf i{position:absolute;width:9px;height:13px;border-radius:50% 50% 50% 0;opacity:0;animation:conf var(--d,1.4s) cubic-bezier(.2,.7,.3,1) var(--dl,0s) forwards}
+@keyframes conf{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r))}}
+.result.enter .tag{animation:rise .4s both}
+.result.enter h1{animation:rise .5s .08s both}
+.result.enter .xp{animation:rise .5s .2s both}
+.result.enter .xp svg{animation:bob 1s .5s 2 ease-in-out}
+@keyframes bob{50%{transform:translateY(-6px) scale(1.12)}}
+.result.enter .flexcard{animation:flip .7s .45s cubic-bezier(.2,.8,.2,1) both;transform-origin:50% 0}
+@keyframes flip{from{transform:perspective(700px) rotateX(-70deg);opacity:0}to{transform:none;opacity:1}}
+.home-in .lesson,.home-in .chapter{animation:rise .45s both}
+.home-in .lesson:nth-of-type(2){animation-delay:.05s}.home-in .lesson:nth-of-type(3){animation-delay:.1s}.home-in .lesson:nth-of-type(4){animation-delay:.15s}
+.resume{animation:rise .5s both}
+@media (prefers-reduced-motion:reduce){.stage.enter>*,.stage.enter .opts .opt,.opt.sel,.pop,.fill,.result.enter *,.home-in *,.resume{animation:none!important}.conf{display:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+"use strict";
+/* ---------- Inhalt ---------- */
+const CHAPTERS=[
+ {id:"k1",title:"Schmecken",sub:"Säure, Süße, Bitterkeit, Körper und Aromen."},
+ {id:"k2",title:"Die Bohne",sub:"Arten, Sorten, Herkunft und Aufbereitung."},
+ {id:"k3",title:"Röstung",sub:"Was beim Rösten passiert und wie es schmeckt."},
+ {id:"k4",title:"Zubereitung",sub:"Extraktion, Mahlgrad, Verhältnis und Methoden."},
+ {id:"k5",title:"Im Café",sub:"Was hinter den Namen auf der Karte steckt."},
+ {id:"k6",title:"Einkauf",sub:"Packung, Röstdatum, Siegel und Preis."}
+];
+/* Lektionsformat: siehe docs/LEKTIONEN.md */
+const LESSONS=[];
+
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const fmt=n=>n.toFixed(1).replace(".",",");
+const stars=n=>"★".repeat(n)+"☆".repeat(3-n);
+/* ============ Shell ============ */
+
+/* ---------- Labor-Karten ---------- */
+/* Labor-Spiele tragen sich hier ein: LAB.name=function(ctx){…} */
+const LAB={};
+let labClean=()=>{};
+function mountLab(c){
+ const stage=document.getElementById("stage"),foot=document.getElementById("foot");
+ const ctx={stage,foot,sheet(o){
+  if(!L.labDone){L.labDone=true;L.phase="fb";finishCard(!!o.ok)}
+  foot.innerHTML=`<div class="sheet ${o.ok?"ok":"no"}"><h3>${o.title}</h3>${o.stars!=null?`<div class="stars" aria-label="${o.stars} von 3 Sternen">${stars(o.stars)}</div>`:""}<p>${o.text}</p>${o.extra||""}<button class="btn ${o.ok?"good":"bad"}" data-act="next">Weiter</button><button class="skip" data-act="labretry">Nochmal spielen</button></div>`;
+  const b=foot.querySelector(".btn");if(b)b.focus();
+ }};
+ labClean=LAB[c.kind](ctx)||(()=>{});
+}
+/* ---------- Zustand ---------- */
+const KEY="bohnenpfad-v1";
+let ST={xp:0,done:{},flex:[],streak:{n:0,week:-1},wrong:[]};
+try{const raw=localStorage.getItem(KEY);if(raw){const o=JSON.parse(raw);ST={xp:+o.xp||0,done:o.done&&typeof o.done==="object"?o.done:{},flex:Array.isArray(o.flex)?o.flex:[],streak:o.streak&&typeof o.streak==="object"?{n:+o.streak.n||0,week:+o.streak.week}:{n:0,week:-1},wrong:Array.isArray(o.wrong)?o.wrong:[]}}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}}
+const weekNow=()=>{const d=new Date();return Math.floor(((Date.now()-d.getTimezoneOffset()*6e4)/864e5+3)/7)};
+function streakNow(){const w=weekNow();return ST.streak.week===w||ST.streak.week===w-1?ST.streak.n:0}
+function bumpStreak(){const w=weekNow();if(ST.streak.week===w)return;ST.streak.n=(ST.streak.week===w-1?ST.streak.n:0)+1;ST.streak.week=w}
+
+/* ---------- Hilfen ---------- */
+const $app=document.getElementById("app");
+const shuffle=a=>{const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b};
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const ICON={
+ bean:'<svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(35 12 12)"><ellipse cx="12" cy="12" rx="7.5" ry="10.5" fill="#8A5A36"/><path d="M12 2c-4 6 4 14 0 20" fill="none" stroke="#3D2414" stroke-width="1.8"/></g></svg>',
+ week:'<svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>',
+ x:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+ check:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
+};
+/* Grafiken: VIS.name=()=>"<svg>" */
+const VIS={};
+function prof(rows){return `<div class="prof">${rows.map(([l,v])=>`<div><span>${l}</span><span class="bar">${[1,2,3,4,5].map(i=>`<i class="${i<=v?"on":""}"></i>`).join("")}</span></div>`).join("")}</div>`}
+function lerp(a,b,t){return Math.round(a+(b-a)*t)}
+function mix(c1,c2,t){const p=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));const A=p(c1),B=p(c2);return "rgb("+A.map((v,i)=>lerp(v,B[i],t)).join(",")+")"}
+
+/* ---------- Ansichten ---------- */
+let view="home", L=null;
+
+function home(){
+ const next=LESSONS.find(l=>!ST.done[l.id]);
+ const body=CHAPTERS.map(c=>{
+  const ls=LESSONS.filter(l=>l.ch===c.id);
+  return `<section class="chapter"><h2>${c.title}${ls.length?`<span class="prog">${ls.filter(l=>ST.done[l.id]).length} von ${ls.length}</span>`:""}</h2><p class="sub">${c.sub}</p>${ls.length?`<div class="path">${ls.map(l=>{
+   const n=LESSONS.indexOf(l)+1,d=ST.done[l.id],nx=next&&next.id===l.id;
+   return `<button class="lesson ${d?"done":""} ${nx?"next":""}" data-act="start" data-id="${l.id}"><span class="node">${d?ICON.check:n}</span><span><span class="t">${l.title}</span><br><span class="s">${l.sub}</span></span></button>`}).join("")}</div>`:`<div class="soon">Kommt bald.</div>`}</section>`}).join("");
+ return `<div class="screen"><div class="top"><h1 class="brand">Bohnenpfad</h1><div class="stats"><span class="chip" title="Wochenserie">${ICON.week}${streakNow()} ${streakNow()===1?"Woche":"Wochen"}</span><span class="chip" title="Punkte">${ICON.bean}${ST.xp}</span></div></div>
+ <div class="scroll">${next?`<button class="resume" data-act="start" data-id="${next.id}"><small>${LESSONS.some(l=>ST.done[l.id])?"Weiter lernen":"Hier starten"}</small><b>${next.title}</b></button>`:""}${body}</div>${nav()}</div>`}
+function nav(){return `<nav class="nav"><button data-act="go" data-v="home" ${view==="home"?'aria-current="page"':""}>Lernen</button><button data-act="go" data-v="flex" ${view==="flex"?'aria-current="page"':""}>Flex-Sammlung</button></nav>`}
+function flexView(){
+ const got=LESSONS.filter(l=>ST.flex.includes(l.id));
+ return `<div class="screen"><div class="top"><div class="brand">Flex-Sammlung</div></div><div class="scroll">${got.length?got.map(l=>`<div class="flex-item"><div class="k">${l.title}</div><p>${l.flex}</p><button class="linkbtn" data-act="copy" data-id="${l.id}">Text kopieren</button></div>`).join(""):`<p class="empty">Hier landet nach jeder Lektion ein Fakt, den du beim nächsten Kaffee erzählen kannst.</p>`}
+ <div class="reset"><button class="linkbtn" data-act="reset">Fortschritt zurücksetzen</button></div></div>${nav()}</div>`}
+
+/* Lektion */
+function startLesson(id){
+ const les=LESSONS.find(l=>l.id===id);
+ const rev=ST.wrong.map(k=>k.split("|")).filter(([lid])=>lid!==id).slice(0,2).map(([lid,i])=>{const c=LESSONS.find(l=>l.id===lid)?.cards[+i];return c&&c.t==="choice"?Object.assign({},c,{review:true,key:lid+"|"+i}):null}).filter(Boolean);
+ const cards=les.cards.map((c,i)=>Object.assign({},c,{key:id+"|"+i})).concat(rev);
+ L={les,cards,i:0,first:0,total:0,phase:"ask",sel:null,mistakes:0,skipOK:!!ST.done[id]};
+ prepCard();view="lesson";render();
+}
+function prepCard(){
+ const c=L.cards[L.i];L.phase="ask";L.sel=null;L.mistakes=0;L.val=null;L.perm=c.t==="choice"?shuffle(c.opts.map((_,i)=>i)):null;L.reached=false;L.pairs=[];L.left=null;L.placed=[];L.swap=null;L.labDone=false;
+ if(c.t==="match"){L.rights=shuffle(c.pairs.map((p,i)=>i));L.matched=[]}
+ if(c.t==="order"){L.pool=shuffle(c.items.map((_,i)=>i));if(L.pool.every((v,i)=>v===i))L.pool.reverse()}
+ if(c.t==="explore")L.val=EXPLORE[c.kind].start;
+ if(c.t==="bucket"){L.pool=shuffle(c.items.map((_,i)=>i));L.bdone=[]}
+ if(c.t==="dials"){L.dv=c.dials.map(()=>0)}
+}
+const HOW={choice:"Wähle eine Antwort und tippe auf Prüfen.",match:"Tippe links einen Begriff an, dann rechts das passende.",order:"Tippe die Antworten in der richtigen Reihenfolge an.",bucket:"Tippe den Korb, in den der Begriff gehört.",hotspot:"Tippe auf die richtige Stelle.",dials:"Stelle jeden Regler ein und tippe auf Prüfen."};
+function howHtml(c){const h=HOW[c.t];return h?`<p class="how">${h}</p>`:""}
+function lessonView(){
+ const c=L.cards[L.i];
+ const segs=L.cards.map((_,i)=>{const on=i<L.i||(i===L.i&&L.phase==="fb")?"on":"";return L.skipOK?`<button class="segb ${on} ${i===L.i?"cur":""}" data-act="jump" data-i="${i}" aria-label="Zu Karte ${i+1} springen"></button>`:`<span class="seg ${on}"></span>`}).join("");
+ return `<div class="screen"><div class="lbar"><button class="x" data-act="quit" aria-label="Lektion beenden">${ICON.x}</button><div class="segs">${segs}</div></div>
+ <div class="stage" id="stage">${cardHtml(c)}</div><div class="foot" id="foot" aria-live="polite">${footHtml(c)}</div></div>`}
+
+function cardHtml(c){
+ const tag=c.review?`<span class="tag">Auffrischer</span>`:c.tag?`<span class="tag">${c.tag}</span>`:c.kicker?`<span class="tag">${c.kicker}</span>`:"";
+ const vis=c.vis?`<div class="vis">${VIS[c.vis]()}</div>`:"";
+ if(c.t==="info")return `${tag}<h2 class="q">${c.title}</h2>${vis}<div class="prose">${c.body}</div>${c.prof?prof(c.prof):""}${c.chips?`<div class="chips">${c.chips.map(x=>`<span>${x}</span>`).join("")}</div>`:""}`;
+ if(c.t==="choice")return `${tag}<h2 class="q">${c.q}</h2>${howHtml(c)}${vis}<div class="opts" data-keys="1">${L.perm.map(oi=>{
+   let cl="opt";if(L.phase==="ask"&&L.sel===oi)cl+=" sel";if(L.phase==="fb"){if(oi===c.a)cl+=" right";else if(oi===L.sel)cl+=" wrong"}
+   return `<button class="${cl}" data-act="pick" data-i="${oi}" ${L.phase==="fb"?"disabled":""}><span style="opacity:.55;margin-right:10px;font-weight:600">${L.perm.indexOf(oi)+1}</span>${c.opts[oi]}</button>`}).join("")}</div><p class="hint">Tasten: 1 bis ${c.opts.length} wählen, Enter bestätigt.</p>`;
+ if(c.t==="explore")return `${tag}<h2 class="q">${c.q}</h2>${howHtml(c)}<div class="prose" style="margin-bottom:10px">${c.prompt}</div>${exploreHtml(c)}`;
+ if(c.t==="match"){
+  const ok=i=>L.matched.includes(i);
+  return `${tag}<h2 class="q">${c.q}</h2>${howHtml(c)}<div class="cols" id="cols"><div style="display:grid;gap:10px">${c.pairs.map((p,i)=>`<button class="${ok(i)?"ok":L.left===i?"sel":""}" data-act="ml" data-i="${i}" ${ok(i)?"disabled":""}>${p[0]}</button>`).join("")}</div><div style="display:grid;gap:10px">${L.rights.map(i=>`<button class="${ok(i)?"ok":""}" data-act="mr" data-i="${i}" ${ok(i)?"disabled":""}>${c.pairs[i][1]}</button>`).join("")}</div></div>`}
+ if(c.t==="order"){
+  const fb=L.phase==="fb";
+  return `${tag}<h2 class="q">${c.q}</h2>${howHtml(c)}<div class="slots">${c.items.map((_,s)=>{const it=L.placed[s];const has=it!==undefined;
+   return `<button class="slot ${has?"fill":""} ${L.swap===s?"swap":""} ${fb?(it===s?"right":"wrong"):""}" data-act="unplace" data-s="${s}" ${fb||!has?"disabled":""}><span class="n">${s+1}</span>${has?c.items[it]:""}</button>`}).join("")}</div>
+   ${fb?"":`<p class="hint" style="display:block;margin:-6px 0 12px">Tippe auf zwei Antworten, um sie zu tauschen. Nochmal auf dieselbe tippen nimmt sie zurück.</p>`}<div class="pool">${L.pool.map(i=>`<button data-act="place" data-i="${i}" ${L.placed.includes(i)||fb?"disabled":""}>${c.items[i]}</button>`).join("")}</div>`}
+if(c.t==="lab")return "";
+ if(c.t==="hotspot")return `${tag}<h2 class="q">${c.q}</h2>${howHtml(c)}<div class="vis hs">${HS[c.map](c)}</div>${c.hint?`<p class="hint" style="display:block">${c.hint}</p>`:""}`;
+ if(c.t==="bucket"){
+  const rem=L.pool.filter(i=>!L.bdone.includes(i)),cur=rem[0];
+  return `${tag}<h2 class="q">${c.q}</h2>${howHtml(c)}${cur!==undefined?`<div class="bcur" id="bcur">${c.items[cur][0]}</div>`:""}<div class="bcount">${L.bdone.length} von ${c.items.length} sortiert</div><div class="buckets">${c.buckets.map((bk,bi)=>`<button class="bucket" data-act="bput" data-b="${bi}" ${cur===undefined?"disabled":""}><b>${bk}</b><span>${c.items.filter((it,ii)=>L.bdone.includes(ii)&&it[1]===bi).map(it=>`<i>${it[0]}</i>`).join("")}</span></button>`).join("")}</div>`}
+ if(c.t==="dials")return `${tag}<h2 class="q">${c.q}</h2>${howHtml(c)}<div class="prose" style="margin-bottom:16px">${c.intro||""}</div>${c.dials.map((d,i)=>`<label class="dial"><span>${d.label}</span><b id="dv${i}">${L.dv[i]}</b><input type="range" min="0" max="5" step="1" value="${L.dv[i]}" data-dial="${i}" aria-label="${d.label}"><small><span>${d.lo||"wenig"}</span><span>${d.hi||"viel"}</span></small></label>`).join("")}`;
+ return "";
+}
+function hsOverlay(c){
+ return c.regions.map(r=>{
+  const st=L.phase==="fb"?(r.id===c.ans?"right":r.id===L.sel?"wrong":""):"";
+  const shape=r.s==="c"?`<circle cx="${r.x}" cy="${r.y}" r="${r.r}" class="hot ${st}"/>`:r.s==="p"?`<polygon points="${r.pts}" class="hot ${st}"/>`:`<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="6" class="hot ${st}"/>`;
+  const cap=L.phase==="fb"&&r.label&&r.s==="c"?`<text class="cap" x="${r.x}" y="${r.y+r.r+13}">${r.label}</text>`:"";
+  return `<g data-act="hs" data-id="${r.id}" tabindex="0" role="button" aria-label="${r.label||r.id}">${shape}${cap}</g>`}).join("")}
+/* Karten zum Antippen: HS.name=c=>"<svg>…"+hsOverlay(c)+"</svg>" */
+const HS={};
+/* Regler-Karten: EXPLORE.name={start, goal:v=>bool, parts:v=>({vis,read,min,max,step,label,cls})} */
+const EXPLORE={};
+function exploreParts(c){return EXPLORE[c.kind].parts(L.val)}
+function exploreHtml(c){const p=exploreParts(c);return `<div class="${p.cls}" id="ex-vis">${p.vis}</div><input class="range" id="rng" type="range" min="${p.min}" max="${p.max}" step="${p.step||1}" value="${L.val}" aria-label="${p.label}"><div class="readout" id="ex-read" aria-live="polite">${p.read}</div>`}
+function footHtml(c){
+ const m=footMain(c);
+ return m+(L.skipOK&&L.phase==="ask"&&c.t!=="info"?`<button class="skip" data-act="next">Karte überspringen</button>`:"")}
+function footMain(c){
+ if(L.phase==="fb"&&c.t!=="info"&&c.t!=="explore"){
+  const ok=c.t==="match"||c.t==="bucket"||L.mistakes===0;
+  const extra=(c.t==="match"||c.t==="bucket")&&L.mistakes?` Du hattest ${L.mistakes} Fehlversuch${L.mistakes>1?"e":""}.`:c.t==="order"&&L.mistakes?" Richtig ist: "+c.items.map((x,i)=>(i+1)+". "+x).join(", ")+".":c.t==="dials"&&L.mistakes?" Richtig wäre ungefähr: "+c.dials.map(d=>d.label+" "+d.t).join(", ")+".":"";
+  return `<div class="sheet ${ok?"ok":"no"}"><h3>${c.t==="match"||c.t==="bucket"?"Geschafft":ok?"Richtig":"Nicht ganz"}</h3><p>${c.why}${extra}</p><button class="btn ${ok?"good":"bad"}" data-act="next">Weiter</button></div>`}
+ let dis=false,label="Weiter",act="next";
+ if(c.t==="choice"){label="Prüfen";act="check";dis=L.sel===null}
+ if(c.t==="explore")dis=!L.reached;
+ if(c.t==="match")return L.matched.length===c.pairs.length?"":`<button class="btn" disabled>Ordne alles zu</button>`;
+ if(c.t==="order"){label="Prüfen";act="check";dis=L.placed.length<c.items.length}
+ if(c.t==="lab")return "";
+ if(c.t==="hotspot")return "";
+ if(c.t==="bucket")return "";
+ if(c.t==="dials"){label="Prüfen";act="check"}
+ return `<button class="btn" data-act="${act}" ${dis?"disabled":""}>${label}</button>`;
+}
+function setFoot(){const f=document.getElementById("foot"),c=L.cards[L.i];if(f)f.innerHTML=footHtml(c)}
+function setStage(){const s=document.getElementById("stage"),c=L.cards[L.i];if(s)s.innerHTML=cardHtml(c)}
+
+function finishCard(correctFirst){
+ const c=L.cards[L.i];
+ if(c.t==="info"||c.t==="explore")return;
+ L.total++;if(correctFirst){L.first++}
+ if(c.t==="choice"&&c.key){
+  const k=c.key,has=ST.wrong.includes(k);
+  if(correctFirst&&has)ST.wrong=ST.wrong.filter(x=>x!==k);
+  if(!correctFirst&&!has)ST.wrong.push(k);
+  if(ST.wrong.length>12)ST.wrong.shift();save();
+ }
+}
+function next(){
+ if(L.i<L.cards.length-1){L.i++;prepCard();render()}else{complete()}
+}
+function complete(){
+ const id=L.les.id,first=!ST.done[id],gain=first?20+L.first*10:5;
+ ST.xp+=gain;ST.done[id]=true;if(!ST.flex.includes(id))ST.flex.push(id);bumpStreak();save();
+ view="result";L.gain=gain;L.newFlex=first;L.doneAt=Date.now();render();
+}
+function resultView(){
+ const nxt=LESSONS[LESSONS.indexOf(L.les)+1];
+ return `<div class="screen"><div class="scroll"><div class="result"><span class="tag">Lektion geschafft${L.total?` · ${L.first} von ${L.total} auf Anhieb`:""}</span><h1>${L.les.title}</h1><div class="xp">${ICON.bean.replace("<svg","<svg width=24 height=24")} +${L.gain}</div>
+ <div class="flexcard"><div class="k">Flex-Fakt${L.newFlex?"":" (schon gesammelt)"}</div><p>${L.les.flex}</p></div></div></div><div class="foot">${nxt?`<button class="btn" data-act="nextlesson" data-id="${nxt.id}">Nächste Lektion</button>`:""}<button class="${nxt?"linkbtn":"btn"}" data-act="home" style="${nxt?"display:block;margin:6px auto 0":""}">Zur Übersicht</button></div></div>`}
+
+function render(){
+ labClean();labClean=()=>{};
+ $app.innerHTML=view==="home"?home():view==="flex"?flexView():view==="lesson"?lessonView():resultView();
+ const rg=document.getElementById("rng");if(rg)rg.focus({preventScroll:true});
+ if(view==="lesson"&&L&&L.cards[L.i].t==="lab"&&L.phase==="ask"&&!document.querySelector("#foot .sheet"))mountLab(L.cards[L.i]);
+ fxAfterRender();
+}
+
+
+/* ---------- Bewegung: Eintritt, Rückmeldung, Konfetti ---------- */
+let FX={key:"",ph:""};
+function confetti(n,fromY){
+ if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+ const box=document.createElement("div");box.className="conf";
+ const cols=["var(--accent)","var(--gold)","var(--good)","var(--accent-soft)"];
+ const W=innerWidth,H=innerHeight,y0=fromY==null?H*.62:fromY;
+ for(let i=0;i<n;i++){const e=document.createElement("i");
+  const a=(Math.random()*Math.PI)+Math.PI,v=90+Math.random()*190;
+  e.style.cssText=`left:${W/2+(Math.random()-.5)*60}px;top:${y0}px;background:${cols[i%4]};--x:${Math.cos(a)*v}px;--y:${Math.sin(a)*v*.9+120+Math.random()*80}px;--r:${(Math.random()-.5)*720}deg;--d:${1.1+Math.random()*.7}s;--dl:${Math.random()*.12}s`;
+  box.appendChild(e)}
+ document.body.appendChild(box);setTimeout(()=>box.remove(),2000);
+}
+function fxAfterRender(){
+ let key=view,ph="";
+ if(view==="lesson"&&L){key=L.les.id+":"+L.i;ph=L.phase}
+ const fresh=key!==FX.key;
+ if(view==="lesson"){
+  const st=document.getElementById("stage");
+  if(fresh&&st)st.classList.add("enter");
+  if(!fresh&&ph==="fb"&&FX.ph!=="fb"){
+   const c=L.cards[L.i];
+   document.querySelectorAll(".opt.right,.cols button.ok,.slot.right").forEach(e=>e.classList.add("pop"));
+   document.querySelectorAll(".opt.wrong,.slot.wrong").forEach(e=>e.classList.add("pop"));
+   const good=!!document.querySelector("#foot .sheet.ok");
+   if(good&&c.t!=="lab")confetti(L.mistakes===0?26:12);
+  }
+  const on=document.querySelectorAll(".seg.on,.segb.on");
+  if(fresh&&on.length&&FX.key.split(":")[0]===L.les.id&&+FX.key.split(":")[1]===L.i-1&&["info","explore"].includes(L.cards[L.i-1].t))on[on.length-1].classList.add("fill");
+  if(!fresh&&ph==="fb"&&FX.ph!=="fb"&&on.length)on[on.length-1].classList.add("fill");
+ }
+ if(view==="result"&&fresh){const r=document.querySelector(".result");if(r)r.classList.add("enter");if(L&&L.newFlex)confetti(70,innerHeight*.35);else confetti(30,innerHeight*.35)}
+ if(view==="home"&&fresh){const h=document.querySelector(".scroll");if(h)h.classList.add("home-in")}
+ FX.key=key;FX.ph=ph;
+}
+
+/* ---------- Ereignisse ---------- */
+$app.addEventListener("click",e=>{
+ const b=e.target.closest("[data-act]");if(!b)return;
+ const a=b.dataset.act,c=L&&L.cards&&L.cards[L.i];
+ if(a==="start")return startLesson(b.dataset.id);
+ if(a==="go"){view=b.dataset.v;return render()}
+ if(a==="home"||a==="quit"){if(a==="home"&&L&&L.doneAt&&Date.now()-L.doneAt<700)return;view="home";return render()}
+ if(a==="nextlesson"){return startLesson(b.dataset.id)}
+ if(a==="reset"){if(b.dataset.sure){ST={xp:0,done:{},flex:[],streak:{n:0,week:-1},wrong:[]};save();view="home";return render()}b.dataset.sure="1";b.textContent="Wirklich löschen? Nochmal tippen.";return}
+ if(a==="copy"){const l=LESSONS.find(x=>x.id===b.dataset.id);try{navigator.clipboard.writeText(l.flex).then(()=>{b.textContent="Kopiert"}).catch(()=>{b.textContent="Kopieren nicht möglich"})}catch(err){b.textContent="Kopieren nicht möglich"}return}
+ if(a==="labretry"){labClean();labClean=()=>{};return mountLab(c)}
+ if(a==="next")return next();
+ if(a==="jump"){L.i=+b.dataset.i;prepCard();return render()}
+ if(a==="pick"){L.sel=+b.dataset.i;setStage();return setFoot()}
+ if(a==="check"){
+  if(c.t==="choice"){L.mistakes=L.sel===c.a?0:1;L.phase="fb";finishCard(L.mistakes===0)}
+  else if(c.t==="order"){L.mistakes=L.placed.every((v,i)=>v===i)?0:1;L.phase="fb";finishCard(L.mistakes===0)}
+  else if(c.t==="dials"){L.mistakes=c.dials.every((d,i)=>Math.abs(L.dv[i]-d.t)<=1)?0:1;L.phase="fb";finishCard(L.mistakes===0)}
+  return render()
+ }
+ if(a==="hs"){if(L.phase!=="ask")return;L.sel=b.dataset.id;L.mistakes=L.sel===c.ans?0:1;L.phase="fb";finishCard(L.mistakes===0);return render()}
+ if(a==="bput"){
+  const rem=L.pool.filter(i=>!L.bdone.includes(i)),cur=rem[0];if(cur===undefined)return;
+  if(c.items[cur][1]===+b.dataset.b){L.bdone.push(cur);
+   if(L.bdone.length===c.items.length){L.phase="fb";finishCard(L.mistakes===0);return render()}
+   return setStage()}
+  L.mistakes++;b.classList.add("shake");return}
+ if(a==="ml"){L.left=+b.dataset.i;return setStage()}
+ if(a==="mr"){
+  if(L.left===null)return;
+  const r=+b.dataset.i;
+  if(r===L.left){L.matched.push(r);L.left=null;
+   if(L.matched.length===c.pairs.length){L.phase="fb";finishCard(L.mistakes===0);render();return}
+   setStage();return setFoot()}
+  L.mistakes++;L.left=null;setStage();
+  const btn=document.querySelector('[data-act="mr"][data-i="'+r+'"]');if(btn){btn.classList.add("miss","shake")}
+  return;
+ }
+ if(a==="place"){L.placed.push(+b.dataset.i);L.swap=null;setStage();return setFoot()}
+ if(a==="unplace"){const s=+b.dataset.s;
+  if(L.swap===null){L.swap=s}
+  else if(L.swap===s){L.placed.splice(s,1);L.swap=null}
+  else{const t=L.placed[s];L.placed[s]=L.placed[L.swap];L.placed[L.swap]=t;L.swap=null}
+  setStage();return setFoot()}
+});
+$app.addEventListener("input",e=>{
+ if(L&&e.target.dataset&&e.target.dataset.dial!==undefined){const i=+e.target.dataset.dial;L.dv[i]=+e.target.value;const o=document.getElementById("dv"+i);if(o)o.textContent=L.dv[i];return}
+ if(e.target.id!=="rng"||!L)return;
+ const c=L.cards[L.i];L.val=+e.target.value;
+ const goal=EXPLORE[c.kind].goal(L.val);
+ const was=L.reached;if(goal)L.reached=true;
+ const p=exploreParts(c);
+ document.getElementById("ex-vis").innerHTML=p.vis;document.getElementById("ex-read").innerHTML=p.read;
+ if(L.reached!==was)setFoot();
+});
+document.addEventListener("keydown",e=>{
+ if(e.metaKey||e.ctrlKey||e.altKey)return;
+ const inInput=e.target&&e.target.tagName==="INPUT";
+ if(view!=="lesson"&&view!=="result")return;
+ if(view==="lesson"&&L&&L.cards[L.i].t==="lab"&&!document.querySelector("#foot .sheet"))return;
+ const ae=document.activeElement;if((e.key==="Enter"||e.key===" ")&&ae&&ae.dataset&&ae.dataset.act==="hs"){e.preventDefault();ae.dispatchEvent(new MouseEvent("click",{bubbles:true}));return}
+ if(e.key==="Enter"||(e.key===" "&&!inInput)){
+  const f=document.querySelector("#foot .btn:not(:disabled)")||document.querySelector(".foot .btn:not(:disabled)");
+  if(f){e.preventDefault();f.click()}return}
+ if(view!=="lesson"||!L||inInput)return;
+ const c=L.cards[L.i];const n=parseInt(e.key,10);
+ if(!n)return;
+ if(c.t==="choice"&&L.phase==="ask"&&L.perm[n-1]!==undefined){L.sel=L.perm[n-1];setStage();setFoot()}
+ else if(c.t==="bucket"&&L.phase==="ask"){const bb=document.querySelector('[data-act="bput"][data-b="'+(n-1)+'"]');if(bb)bb.click()}
+ else if(c.t==="order"&&L.phase==="ask"){const avail=L.pool.filter(i=>!L.placed.includes(i));if(avail[n-1]!==undefined){L.placed.push(avail[n-1]);setStage();setFoot()}}
+});
+render();
+</script>
+</body>
+</html>
