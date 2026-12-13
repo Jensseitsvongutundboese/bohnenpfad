@@ -211,7 +211,53 @@ const CHAPTERS=[
  {id:"k6",title:"Einkauf",sub:"Packung, Röstdatum, Siegel und Preis."}
 ];
 /* Lektionsformat: siehe docs/LEKTIONEN.md */
-const LESSONS=[];
+const LESSONS=[
+{id:"l1",ch:"k1",title:"Säure: die Frische",sub:"Warum Kaffee fruchtig sein kann",
+ flex:"Säure ist bei gutem Kaffee kein Fehler. Profis bewerten sie beim Verkosten als eigene Qualität.",
+ cards:[
+ {t:"info",kicker:"Gefühl",title:"Wie ein Biss in den Apfel",body:"<p>Läuft dir nach dem Schluck das Wasser im Mund zusammen? Das ist <b>Säure</b>.</p><p>Gute Säure schmeckt frisch und fruchtig, zum Beispiel nach Zitrone oder Beeren.</p>"},
+ {t:"choice",q:"Welches Land ist für fruchtige, säurebetonte Kaffees bekannt?",opts:["Kenia","Brasilien","Indonesien"],a:0,why:"Kaffee aus Kenia schmeckt oft nach Johannisbeere oder Grapefruit."},
+ {t:"order",q:"Von wenig zu viel Säure",items:["Dunkle Röstung","Mittlere Röstung","Helle Röstung"],why:"Je heller die Röstung, desto mehr Säure schmeckst du meistens."},
+ {t:"bucket",q:"Fruchtig oder misslungen?",buckets:["Fruchtige Säure","Zu wenig extrahiert"],items:[["Erinnert an Johannisbeere",0],["Sauer und dünn",1],["Frisch wie Zitrone",0],["Feiner mahlen hilft",1]],why:"Fruchtige Säure gehört zur Bohne. Sauer und dünn heißt oft, dass beim Brühen zu wenig aus dem Kaffee gelöst wurde."},
+ {t:"choice",tag:"Im Café",q:"Du magst wenig Säure. Was bestellst du?",opts:["Dunkel gerösteten Kaffee aus Brasilien","Hellen Filterkaffee aus Kenia","Hellen Filterkaffee aus Äthiopien"],a:0,why:"Brasilien und eine dunkle Röstung bringen meist wenig Säure mit."}
+ ]},
+{id:"l2",ch:"k1",title:"Süße: ohne Zucker",sub:"Warum schwarzer Kaffee süß wirken kann",
+ flex:"Die Süße in schwarzem Kaffee kommt kaum vom Zucker. Davon ist im Getränk viel zu wenig.",
+ cards:[
+ {t:"info",kicker:"Überraschung",title:"Süß ohne Zucker",body:"<p>Manche schwarzen Kaffees wirken süß. Am Zucker liegt das aber kaum.</p><p>In einer Untersuchung steckten in einem Liter Kaffee nur etwa 100 Milligramm Haushaltszucker. Schmecken würdest du ihn erst ab ungefähr 2000 Milligramm.</p>"},
+ {t:"choice",q:"Verkoster halten sich beim Trinken die Nase zu. Was passiert?",opts:["Der Kaffee wirkt weniger süß","Der Kaffee wirkt süßer","Nichts ändert sich"],a:0,why:"Ein Teil der Süße kommt über den Geruch. Ohne Nase fehlt er."},
+ {t:"bucket",q:"Was passt zu süßem Eindruck?",buckets:["Wirkt eher süß","Wirkt weniger süß"],items:[["Fruchtige Noten",0],["Starke Bitterkeit",1],["Blumige Noten",0],["Kräftige Röstnoten",1]],why:"Fruchtige und manche blumige Noten lassen Kaffee süßer wirken. Bitterkeit und Röstnoten nehmen Süße weg."},
+ {t:"match",q:"Was steckt hinter dem Namen?",pairs:[["Honey","Etwas Fruchtschleim bleibt beim Trocknen an der Bohne"],["Bourbon","Arabica-Sorte, karamellig"],["Typica","Arabica-Sorte, klar und süß"]],why:"Honey ist eine Aufbereitung, Bourbon und Typica sind Sorten."},
+ {t:"choice",tag:"Im Laden",q:"Du suchst schwarzen Kaffee, der süßlich wirkt. Was nimmst du?",opts:["Honey-Kaffee mit Karamellnoten","Sehr dunkle, herbe Röstung","Kräftigen, herben Robusta"],a:0,why:"Honey-Kaffees schmecken oft süß. Herbe und dunkle Kaffees wirken weniger süß."}
+ ]},
+{id:"l3",ch:"k1",title:"Bitterkeit: mehr als Koffein",sub:"Woher das Herbe kommt",
+ flex:"Nur etwa 15 Prozent der Bitterkeit im Kaffee kommen vom Koffein. Das meiste entsteht beim Rösten.",
+ cards:[
+ {t:"info",kicker:"Irrtum",title:"Nicht das Koffein allein",body:"<p>Viele denken: bitter heißt viel Koffein. Koffein macht aber nur einen kleinen Teil aus.</p><p>Die wichtigsten Bitterstoffe entstehen erst <b>beim Rösten</b> aus der Chlorogensäure der Bohne.</p>"},
+ {t:"choice",q:"Wie viel der Bitterkeit kommt ungefähr vom Koffein?",opts:["Etwa 15 Prozent","Etwa die Hälfte","Fast alles"],a:0,why:"Deshalb schmeckt auch entkoffeinierter Kaffee ähnlich bitter."},
+ {t:"match",q:"Was gehört zusammen?",pairs:[["Rohe Bohne","Diese Bitterstoffe fehlen noch"],["Helle bis mittlere Röstung","Vor allem Chlorogensäurelactone"],["Dunkle Röstung","Mehr Phenylindane, herber und länger"]],why:"Die Namen musst du dir nicht merken. Wichtig ist: Das Rösten verändert die Bitterkeit."},
+ {t:"order",q:"Von wenig zu viel herber Bitterkeit",items:["Helle Röstung","Mittlere Röstung","Dunkle Röstung"],why:"Länger und stärker geröstet heißt meist bitterer."},
+ {t:"choice",tag:"Im Café",q:"Dein Kaffee ist dir oft zu bitter. Was probierst du?",opts:["Eine hellere Röstung","Dieselbe Röstung ohne Koffein","Eine dunklere Röstung"],a:0,why:"Die Röstung ändert mehr als das Koffein. Heller ist meist weniger herb."}
+ ]},
+{id:"l4",ch:"k1",title:"Körper: das Gewicht",sub:"Wie sich Kaffee im Mund anfühlt",
+ flex:"Ein Papierfilter hält Öle und feine Teilchen zurück. Deshalb wirkt Filterkaffee leichter als French Press.",
+ cards:[
+ {t:"info",kicker:"Gefühl",title:"Wasser oder Sahne",body:"<p><b>Körper</b> ist nicht der Geschmack. Es ist das Gewicht im Mund: eher wie Wasser oder eher wie Sahne.</p><p>Er kommt von gelösten Stoffen, Ölen und feinen Teilchen im Kaffee.</p>"},
+ {t:"choice",q:"Warum ist Filterkaffee aus dem Papierfilter oft leicht?",opts:["Das Papier hält Öle und feine Teilchen zurück","Er hat kein Koffein","Er wird dunkler geröstet"],a:0,why:"Was im Papier hängen bleibt, fehlt später im Mund."},
+ {t:"dials",q:"Wie viel Körper erwartest du?",dials:[{label:"Papierfilter",t:1},{label:"French Press",t:3},{label:"Espresso",t:5}].map(d=>Object.assign(d,{lo:"leicht",hi:"schwer"})),why:"Papier macht leicht, das Metallsieb der French Press lässt mehr durch, Espresso ist am dichtesten."},
+ {t:"bucket",q:"Leicht oder schwer?",buckets:["Eher leicht","Eher schwer"],items:[["Gewaschener Kaffee aus Äthiopien",0],["Wet-Hulled aus Sumatra",1],["Papierfilter",0],["Kaffee aus Brasilien",1]],why:"Das sind Tendenzen. Herkunft, Aufbereitung und Zubereitung wirken zusammen."},
+ {t:"choice",tag:"Im Café",q:"Du magst vollen, schweren Kaffee. Was nimmst du?",opts:["French Press mit Kaffee aus Indonesien","Papierfilter mit gewaschenem Kaffee aus Äthiopien"],a:0,why:"Indonesien schmeckt oft schwer, und die French Press lässt die Öle drin."}
+ ]},
+{id:"l5",ch:"k1",title:"Aromen: die Nase",sub:"Beeren, Nuss und Blüten in der Tasse",
+ flex:"Die Zunge unterscheidet nur süß, salzig, sauer, bitter und umami. Beeren oder Nuss im Kaffee erkennt deine Nase.",
+ cards:[
+ {t:"info",kicker:"Nase",title:"Du schmeckst mit der Nase",body:"<p>Deine Zunge kennt nur fünf Richtungen. Alles andere sind <b>Aromen</b>. Sie steigen auch beim Trinken vom Mund in die Nase.</p>",chips:["süß","salzig","sauer","bitter","umami"]},
+ {t:"choice",q:"Deine Nase ist verstopft. Was bleibt vom Kaffee?",opts:["Sauer und bitter, aber kaum Aromen","Alle Aromen, aber keine Bitterkeit","Alles wie immer"],a:0,why:"Die Zunge arbeitet weiter. Die feinen Unterschiede kommen über den Geruch."},
+ {t:"order",q:"Vom Allgemeinen zum Genauen",items:["Fruchtig","Beere","Blaubeere"],why:"So liest man das Aromarad: innen grob anfangen, nach außen genauer werden."},
+ {t:"match",q:"Welche Aromen sind typisch?",pairs:[["Äthiopien","Blüten und Zitrone"],["Brasilien","Nuss und Schokolade"],["Kenia","Johannisbeere"],["Guatemala","Kakao und Gewürze"]],why:"Das sind Tendenzen. Jede Ernte schmeckt etwas anders."},
+ {t:"choice",tag:"Im Laden",q:"Du magst Nuss und Schokolade. Welches Herkunftsland suchst du?",opts:["Brasilien","Äthiopien","Kenia"],a:0,why:"Brasilien schmeckt oft nussig und schokoladig, mit wenig Säure."}
+ ]}
+];
 
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));

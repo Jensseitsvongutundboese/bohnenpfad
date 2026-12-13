@@ -4,7 +4,7 @@
   Abnahme: Startseite zeigt 6 Kapitel, keine Konsolenfehler, kein Wein-Text mehr.
 - [x] **2. Design.** Farben und Schriften nach `docs/DESIGN.md`.
   Abnahme: Start, Lektion, Ergebnis und Sammlung sehen einheitlich aus, Kontrast mindestens 4,5:1.
-- [ ] **3. Kapitel 1** (5 Lektionen) nach `docs/LEKTIONEN.md`.
+- [x] **3. Kapitel 1** (5 Lektionen) nach `docs/LEKTIONEN.md`.
   Abnahme: jede Lektion hat 5 Karten und einen Flex-Fakt und lässt sich komplett durchspielen.
 - [ ] **4. Test.** Seite online stellen, 5 Personen spielen Kapitel 1, Rückmeldungen hier notieren. (Mensch)
 - [ ] **5. Kapitel 2 und 3.** Mit Karte (Kaffeegürtel) und Verpackung zum Antippen.
@@ -17,3 +17,4 @@
 
 ## Offene Fragen
 - Wo wird die Seite gehostet?
+- Faktencheck: Zum Körper widersprechen sich die Quellen. Die Lektion folgt der üblichen Angabe (French Press schwerer als Papierfilter), in einer Studie (PMC10486461) schnitt French Press beim Körper aber am niedrigsten ab.
