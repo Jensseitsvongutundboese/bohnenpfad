@@ -2,7 +2,7 @@
 
 Lern-Web-App für Kaffee in kurzen Spiel-Lektionen. Ohne Ausrüstung, ohne selbst zu brühen.
 
-Stand: Planung. Es gibt noch keinen App-Code.
+Stand: Gerüst steht (`index.html`), Lektionen fehlen noch. Zum Ansehen die Datei im Browser öffnen.
 
 | Ordner / Datei | Inhalt |
 | --- | --- |
