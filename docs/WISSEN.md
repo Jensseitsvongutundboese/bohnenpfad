@@ -24,3 +24,11 @@ Sauer oder dünn: zu wenig extrahiert, feiner mahlen. Bitter oder trocken: zu vi
 
 ## Getränke
 Ristretto: weniger Wasser. Lungo: mehr Wasser. Americano: Wasser auf Espresso. Long Black: Espresso auf Wasser. Macchiato: Klecks Schaum. Cortado: etwa gleich viel Milch. Cappuccino: viel feiner Schaum. Flat White: doppelter Espresso, dünner Schaum. Latte: viel Milch. Affogato: Espresso auf Vanilleeis. Einspänner: Kaffee mit Schlagsahne.
+
+## Schmecken (belegt, abgerufen am 13.12.2026)
+- Säure und Körper sind eigene Bewertungspunkte beim professionellen Verkosten (SCA-Formular). Quelle: https://pmc.ncbi.nlm.nih.gov/articles/PMC10486461/
+- Süße: Im gebrühten Kaffee liegt Zucker weit unter der Wahrnehmungsschwelle (gemessen etwa 100 mg/L Saccharose, Schwelle etwa 2000 mg/L). Aroma trägt zur Süße bei (mit Nasenklammer wirkt Kaffee weniger süß). Am süßesten wirkten Kaffees mit fruchtigen und teils blumigen Noten, am wenigsten süß solche mit Bitterkeit, Röst- und Papiernoten. Quelle: https://sca.coffee/sca-news/25/issue-22/understanding-coffee-sweetness
+- Bitterkeit: Koffein macht nur etwa 15 % aus. Die wichtigsten Bitterstoffe entstehen beim Rösten aus Chlorogensäure: Chlorogensäurelactone (eher hell bis mittel) und Phenylindane (eher dunkel, herber und anhaltender). Rohe Bohnen enthalten beide nicht. Entkoffeinierter Kaffee ist ähnlich bitter. Quelle: https://www.eurekalert.org/news-releases/877914
+- Körper: Gewicht und Gefühl im Mund. Er kommt von gelösten Stoffen, Ölen und feinen Teilchen. Papierfilter: leicht. French Press: schwerer. Espresso: am schwersten. Natural hat oft mehr Körper als gewaschen. Gewaschen aus Äthiopien eher leicht, Brasilien mittel bis schwer, Wet-Hulled aus Sumatra und Jemen am schwersten. Quelle: https://podiumcoffeeclub.com/blogs/blog/coffee-body-mouthfeel
+- Die Zunge unterscheidet süß, salzig, sauer, bitter und umami. Aromen entstehen über den Geruch, auch aus dem Mund in die Nase. Quelle: https://newsinhealth.nih.gov/issue/aug2016/Feature1
+- Aromarad: von innen (allgemein, z. B. fruchtig) nach außen (genau, z. B. Beere, dann Blaubeere). Quelle: https://sca.coffee/sca-news/how-to-use-the-flavor-wheel-in-eight-steps
