@@ -2,7 +2,7 @@
 
 - [x] **1. Gerüst.** `reference/kenner.html` nach `index.html` kopieren, Wein- und Spirituosen-Inhalte samt deren Labor-Spielen entfernen, Name Bohnenpfad, Speicherschlüssel `bohnenpfad-`.
   Abnahme: Startseite zeigt 6 Kapitel, keine Konsolenfehler, kein Wein-Text mehr.
-- [ ] **2. Design.** Farben und Schriften nach `docs/DESIGN.md`.
+- [x] **2. Design.** Farben und Schriften nach `docs/DESIGN.md`.
   Abnahme: Start, Lektion, Ergebnis und Sammlung sehen einheitlich aus, Kontrast mindestens 4,5:1.
 - [ ] **3. Kapitel 1** (5 Lektionen) nach `docs/LEKTIONEN.md`.
   Abnahme: jede Lektion hat 5 Karten und einen Flex-Fakt und lässt sich komplett durchspielen.
